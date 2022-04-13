@@ -1,0 +1,22 @@
+[
+        {
+            "name": "der Transport"
+            ,"id": "en_transportation"
+            ,"img": "./data/cards/dopravni_prostredky/airplane.jpg"
+        },
+        {
+            "name": "die Frucht"
+            ,"id": "en-fruits"
+            ,"img": "./data/cards/ovoce/apple.jpg"
+        },
+        {
+            "name": "die Möbel"
+            ,"id": "en-furniture"
+            ,"img": "./data/cards/nabytek/arm-chair.jpg"
+        },
+        {
+            "name": "die Speise"
+            ,"id": "en-food"
+            ,"img": "./data/cards/potraviny/roll.jpg"
+        }
+    ]

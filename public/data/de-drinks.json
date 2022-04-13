@@ -1,0 +1,13 @@
+{
+"sound_file" : "./data/de-drinks.mp3",
+  "collection": [
+    [ "beer", "das Bier", 1043, 2445 ],
+    [ "coffee", "der Kaffee", 2995, 4561 ],
+    [ "milk", "die Milch", 5160, 6755 ],
+    [ "tea", "der Tee", 8485, 10147 ],
+    [ "to_drink", "trinken", 11345, 12921 ],
+    [ "to_eat", "essen", 13481, 14931 ],
+    [ "to_walk", "gehen", 15530, 17173 ],
+    [ "water", "das Wasser", 17569, 19270 ]
+  ]
+}

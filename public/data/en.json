@@ -1,0 +1,22 @@
+[
+        {
+            "name": "Transportation"
+            ,"id": "en_transportation"
+            ,"img": "./data/cards/dopravni_prostredky/airplane.jpg"
+        },
+        {
+            "name": "Fruits"
+            ,"id": "en-fruits"
+            ,"img": "./data/cards/ovoce/apple.jpg"
+        },
+        {
+            "name": "Furniture"
+            ,"id": "en-furniture"
+            ,"img": "./data/cards/nabytek/arm-chair.jpg"
+        },
+        {
+            "name": "Food"
+            ,"id": "en-food"
+            ,"img": "./data/cards/potraviny/roll.jpg"
+        }
+    ]

@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/en-food.mp3",
+"images" : "./data/cards/potraviny/",
+"collection" : [["biscuit","biscuit",110,1242],["bonbon","bonbon",1800,3396],["bread","bread",4500, 5400],["cheese","cheese",6287,7272],["egg","egg",8724,9819],["lemonade","lemonade",10840,12059],["pie","pie",13240,14310],["pizza","pizza",15418,16488],["potatoes","potatoes",17473,19500],["roll","roll",20000,21771],["soup","soup",22100,24300],["tea","tea",24003,29567]]
+}

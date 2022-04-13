@@ -1,0 +1,55 @@
+<?xml version="1.0" standalone="no" ?>
+<!DOCTYPE project PUBLIC "-//audacityproject-1.3.0//DTD//EN" "http://audacity.sourceforge.net/xml/audacityproject-1.3.0.dtd" >
+<project xmlns="http://audacity.sourceforge.net/xml/" projname="food_data" version="1.3.0" audacityversion="2.4.2" sel0="0.0000000000" sel1="0.0000000000" vpos="0" h="3.8177038678" zoom="465.2010898394" rate="44100.0" snapto="off" selectionformat="hh:mm:ss + milliseconds" frequencyformat="Hz" bandwidthformat="octaves">
+	<tags/>
+	<wavetrack name="food" isSelected="1" height="150" minimized="0" channel="0" linked="1" mute="0" solo="0" rate="44100" gain="1.0" pan="0.0" colorindex="0">
+		<waveclip offset="0.00000000" colorindex="0">
+			<sequence maxsamples="262144" sampleformat="262159" numsamples="1165633">
+				<waveblock start="0">
+					<simpleblockfile filename="e0808c7e.au" len="181376" min="-0.523063" max="0.768163" rms="0.073006"/>
+				</waveblock>
+				<waveblock start="181376">
+					<simpleblockfile filename="e08083df.au" len="181377" min="-0.414974" max="0.588793" rms="0.059829"/>
+				</waveblock>
+				<waveblock start="362753">
+					<simpleblockfile filename="e080807c.au" len="262144" min="-0.634658" max="0.927813" rms="0.081608"/>
+				</waveblock>
+				<waveblock start="624897">
+					<simpleblockfile filename="e0808070.au" len="262144" min="-0.441266" max="0.807601" rms="0.062345"/>
+				</waveblock>
+				<waveblock start="887041">
+					<simpleblockfile filename="e0808d93.au" len="262144" min="-0.93906" max="2.083052" rms="0.101993"/>
+				</waveblock>
+				<waveblock start="1149185">
+					<simpleblockfile filename="e0808c38.au" len="16448" min="0.0" max="0.0" rms="0.0"/>
+				</waveblock>
+			</sequence>
+			<envelope numpoints="0"/>
+		</waveclip>
+	</wavetrack>
+	<wavetrack name="food" isSelected="1" height="150" minimized="0" channel="1" linked="0" mute="0" solo="0" rate="44100" gain="1.0" pan="0.0" colorindex="0">
+		<waveclip offset="0.00000000" colorindex="0">
+			<sequence maxsamples="262144" sampleformat="262159" numsamples="1165633">
+				<waveblock start="0">
+					<simpleblockfile filename="e0808db7.au" len="181376" min="-0.473255" max="0.762758" rms="0.067068"/>
+				</waveblock>
+				<waveblock start="181376">
+					<simpleblockfile filename="e08080bf.au" len="181377" min="-0.351143" max="0.517075" rms="0.053193"/>
+				</waveblock>
+				<waveblock start="362753">
+					<simpleblockfile filename="e080870e.au" len="262144" min="-0.598726" max="0.851713" rms="0.072721"/>
+				</waveblock>
+				<waveblock start="624897">
+					<simpleblockfile filename="e08083b4.au" len="262144" min="-0.363267" max="0.738073" rms="0.051781"/>
+				</waveblock>
+				<waveblock start="887041">
+					<simpleblockfile filename="e0808dc8.au" len="262144" min="-0.313604" max="0.490199" rms="0.056245"/>
+				</waveblock>
+				<waveblock start="1149185">
+					<simpleblockfile filename="e0808f37.au" len="16448" min="0.0" max="0.0" rms="0.0"/>
+				</waveblock>
+			</sequence>
+			<envelope numpoints="0"/>
+		</waveclip>
+	</wavetrack>
+</project>

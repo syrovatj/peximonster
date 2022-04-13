@@ -1,0 +1,15 @@
+{
+"sound_file" : "./data/de-animals.mp3",
+  "collection": [
+    [ "cat", "die Katze", 226, 1846 ],
+    [ "cow", "die Kuh", 2549, 3931 ],
+    [ "dog", "der Hund", 4998, 7863 ],
+    [ "duck", "die Ente", 8503, 10061 ],
+    [ "elephant", "der Elefant", 11041, 13176 ],
+    [ "giraffe", "die Giraffe", 14093, 15927 ],
+    [ "hen", "die Henne", 16844, 18352 ],
+    [ "horse", "das Pferd", 18352, 21294 ],
+    [ "lion", "der Löwe", 21939, 23032 ],
+    [ "rooster", "der Hahn", 24100, 26444 ]
+  ]
+}

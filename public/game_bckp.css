@@ -1,0 +1,90 @@
+body{
+    background-color: #e7e7e7;
+    padding: 0px;
+}
+img{
+    border-style: none;
+}
+
+
+.footer {
+    height: 70px;
+    display: flex;
+}
+#footer__image{
+    width: 70px;
+    height: 70px;
+}
+.footer__image-silent {
+    background-image: url('../imgs/hlava_zepredu.png');
+}
+.footer__image-speak {
+    background-image: url('../imgs/hlava_zestrany.png');
+    background-size: 70px;
+}
+.footer__description {
+    padding-top: 10px;
+    padding: 15px 0px 0px 20px;
+    font-size: 28px;
+}
+.footer__back-button{
+    margin: 0px 15px 0px auto;
+    height: 70px;
+    width: 70px;
+    border-style: none;
+    cursor: pointer;
+    background-size: 60px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-image: url('../imgs/pe_sipka_leva.png');
+}
+.content{
+    height: calc(100% - 70px);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.section {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.section-item {
+    margin: 10px;
+    width: 140px;
+    height: 160px;
+}
+
+.section-item_img {
+    object-fit: contain;
+    width: 100%;
+    cursor: pointer;
+}
+
+.game__card {
+    float: left;
+    background: grey url('../imgs/Pexymonster_zadni_strana.png');
+    background-size: contain;
+    margin: 2px;
+    padding: 0px;
+    cursor: pointer;
+    z-index: 2;
+}
+
+#game div .cardContent{
+   background-color: #fff;
+   margin: 0px;
+   padding-top: 10%;
+   font-size: 28px;
+   font-family: 'Helvetica Neue', Lato, Helvetica, Arial, sans-serif;
+}
+
+.cardImg {
+    border: none;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+}
