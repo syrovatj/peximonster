@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/de-home_appliance.mp3",
+"images" : "./data/cards/home_appliance/",
+"collection" : [["blender","der Mixer",187,1684],["coffee_machine","die Kaffeemaschine",2671,4628],["electric_kettle","der Wasserkocher",5648,7418],["fridge","der Kühlschrank",8762,10685],["hair_dryer","der Föhn",11638,13067],["iron","das Bügeleisen",14173,16062],["microwave_oven","der Mikrowellenherd",17440,19975],["oven","der BackOfen",21575,23140],["stove","der Kochherd",24518,26305],["toaster","der Toaster",27734,29350],["vacuum_cleaner","der Staubsauger",30865,32719],["washing_machine","die Waschmaschine",34132,35731]]
+}

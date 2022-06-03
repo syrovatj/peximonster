@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/cz-dishes.mp3",
+"images" : "./data/cards/dishes/",
+"collection" : [["bowl","miska",90,1004],["cup","šálek",1492,2696],["fork","vidlička",2985,3981],["pot","hrnec",4614,5781],["knife","nůž",6243,7356],["mug","hrnek",7518,8559],["pan","pánev",9292,10206],["plate","talíř",10749,11699],["cover","poklice",12296,13191],["soup_plate","hluboký talíř",13789,15291],["spoon","lžíce",15942,16829],["tea_pot","čajová konvice",17444,18892]]
+}

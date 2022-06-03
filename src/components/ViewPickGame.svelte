@@ -11,7 +11,7 @@
 	});
 
     async function getSets(lang) {
-        fetch("./data/"+ lang +".json" /*, options */)
+        fetch("./data/"+ lang +".json?v=100" /*, options */)
         .then((response) => response.json())
         .then((data) => {
             console.log(data);

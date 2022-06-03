@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/cz-clothes1.mp3",
+"images" : "./data/cards/clothes1/",
+"collection" : [["blouse","halenka",243,1478],["bra","podprsenka",1863,3139],["dress","šaty",3656,4456],["panties","kalhotky",5297,6148],["pajamas","pyžamo",6938,7667],["shirt","košile",8690,9744],["shorts","kraťasy",10473,11435],["skirt","sukně",12296,13238],["briefs","trenýrky",14332,15385],["socks","ponožky",16307,17675],["sweat-shirt","tílko",18424,19427],["T-shirt","triko",20470,21382]]
+}

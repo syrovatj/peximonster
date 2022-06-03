@@ -1,0 +1,7 @@
+{
+"sound_file" : "./data/sounds/cz-transportation.mp3",
+"images" : "./data/cards/dopravni_prostredky/",
+  "collection": [
+    ["airplane","letadlo",310,1366],["bicycle","kolo",2025,2626],["boat","loď",3256,4060],["bus","autobus",4894,6115],["car","auto",6783,7646],["helicopter","vrtulník",8247,9652],["motorcycle","motorka",9991,11077],["scooter","koloběžka",11736,12782],["tractor","traktor",13693,14711],["train","vlak",15224,16174],["tram","tramvaj",16901,18141],["truck","nákladní auto",18694,20351]
+  ]
+}

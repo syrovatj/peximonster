@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/cz-clothes2.mp3",
+"images" : "./data/cards/clothes2/",
+"collection" : [["bowler_hat","klobouk",213,1454],["coat","kabát",2082,3230],["glowes","rukavice",3804,5218],["hat","čepice",6139,7194],["jacket","bunda",8328,9783],["jeans","džíny",10291,11412],["pants","kalhoty",12493,13721],["sako","sako",14415,15616],["sala","šála",16537,17845],["satek","šátek",18513,19807],["sweater","svetr",20782,21836],["turtleneck","rolák",22998,24332],["vest","vesta",25026,26241]]
+}

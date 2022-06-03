@@ -1,0 +1,7 @@
+{
+"sound_file" : "./data/sounds/cz-furniture.mp3",
+"images" : "./data/cards/nabytek/",
+"collection" : [
+    ["arm-chair","křeslo",2582,3895],["bed","postel",4252,5207],["book case","knihovna",5753,6908],["carpet","koberec",7286,8294],["chair","židle",8588,9449],["chandelier","lustr",10090,11045],["chest of drawers","komoda",11601,12378],["closet","skříň",12830,14142],["desk","psací stůl",14699,16053],["reading-lamp","lampička",16641,17681],["sofa","pohovka",18111,18941]
+]
+}

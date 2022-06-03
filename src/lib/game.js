@@ -1,6 +1,12 @@
 import {Howl} from 'howler';
 
 export let Game = {};
+Game.currentItem = '';
+Game.currentFirstXItems = [];
+Game.arr = [];
+Game.arrCopy = [];
+Game.elGame = '';
+
 
 function computeSquare(x, y, n){
     var ratio = x / y;
@@ -39,6 +45,14 @@ function computeSquare(x, y, n){
     return cell_size;
 }
 
+function getOffset(el) {
+    const rect = el.getBoundingClientRect();
+    return {
+        left: rect.left + window.scrollX,
+        top: rect.top + window.scrollY
+    };
+}
+
 Array.prototype.shuffle = function () {
     var i = this.length, j, temp;
     if (i == 0) return this;
@@ -58,32 +72,80 @@ let state = {
     closeCardsTimeout: null
 };
 let elDescription = null;
+let arr = [];
 
 Game.setElDescription = (val) => {
     elDescription = val;
 }
 
-Game.openCard = (e) => {
+Game.refresh = (elGame) => {
+    //let cards = elGame.getElementsByTagName("div");
+    arr.shuffle();
+    elGame.innerHTML = '';
+    arr.forEach(
+        (el) => {
+            el.firstChild.style.display = 'none';
+            el.active = true;
+            elGame.appendChild(el);
+        }
+    )
+    
+
+}
+
+Game.matchCard = (e) => {
     let card = e.target;
+
     if(e.target.tagName == 'IMG'){
         console.log("Parent: ", e.target.parentNode)
         card = e.target.parentNode;
     }
-    
+    if(!card.getAttribute('key')){
+        return;
+    }
+    let cardKey = card.getAttribute('key');
+
+    console.log('Image key clicked: ', cardKey);
+    if(cardKey == Game.currentItem.getAttribute('key')){
+        //match
+        console.log('Match');
+        card.active = false;
+        Game.listenRefresh();
+    }else{
+        console.log('No match');
+    }
+}
+
+Game.openCard = (e) => {
+    let card = e.target;
+
+    if(e.target.tagName == 'IMG'){
+        console.log("Parent: ", e.target.parentNode)
+        card = e.target.parentNode;
+    }
+    if(!card.getAttribute('key')){
+        return;
+    }
+    console.log('Image key clicked: ', card.getAttribute('key'))
+
     let img = card.firstChild;
 
     if(img.style.display == 'block'){
         console.log("Block");
         return;
     }
+
+    let tooltip = document.getElementById("tooltip");
+    tooltip.textContent = card.getAttribute('text');
+    tooltip.style.position = 'absolute';
+    tooltip.style.left = getOffset(card).left + 'px';
+    tooltip.style.top = getOffset(card).top - 45 + 'px';
+    tooltip.style.display = 'block';
+
+
 //    img.style.display = 'block';
 // Hawl sound
-    if(!card.getAttribute('key')){
-        return;
-    }
-    console.log('Image key clicked: ', card.getAttribute('key'))
     sounds.play(card.getAttribute('key'));
-
 
     if(state.firstImage && state.secondImage && state.firstImage.active && state.secondImage.active){
         clearTimeout(state.closeCardsTimeout);
@@ -120,10 +182,11 @@ Game.openCard = (e) => {
                 state.closeCardsTimeout =
                 setTimeout(()=>{
                         state.firstImage.childNodes[0].style.display = 'none'; 
-                        state.secondImage.childNodes[0].style.display = 'none'; 
+                        state.secondImage.childNodes[0].style.display = 'none';
                         state.firstImage = null;
                         state.secondImage = null;
                         state.lock = false;
+                        tooltip.style.display = 'none';
                 }, 1500);
             }
         }
@@ -139,12 +202,14 @@ Game.createSound = (data) => {
             console.log('Start stop arr: ', a)
             sounds._sprite[item[0].trim()] = [item[2], (item[3] - item[2])];
         })
-
 }
 
-Game.createElements = (elGame, data) => {
-    console.log('Creating elements')
-    let arr = [];
+Game.playSound = () => {
+    sounds.play(Game.currentItem.getAttribute('key'));
+}
+
+function createElementsBase(data){
+    arr = [];
 
     let i = 0;
     data.collection.forEach(el => {
@@ -155,17 +220,26 @@ Game.createElements = (elGame, data) => {
         img.src = data.images + el[0].trim() + ".jpg";
         img.classList.add('cardImg');
         img.style.display = 'none';
+
         div.appendChild(img);
         div.setAttribute('key', el[0].trim());
         div.setAttribute('text', el[1].trim());
         div.classList.add('game__card');
-        
-        let div2 = div.cloneNode(true);
         arr.push(div);
-        arr.push(div2);
         
         i++;
     });
+    return arr;
+}
+
+Game.createElements = (elGame, data) => {
+    console.log('Creating elements')
+    
+    let arr = createElementsBase(data);
+    arr.forEach(el => {
+        let div2 = el.cloneNode(true);
+        arr.push(div2);
+    })
 
     arr.shuffle();
 
@@ -175,17 +249,6 @@ Game.createElements = (elGame, data) => {
     let size = computeSquare(w, h, arr.length);
     size = size - 4;
 
-    /*
-    let w = screen.width;
-    let h = screen.height;
-    let a = w + h - 500;
-    let s = a / 10;
-    w = w / 4 - 10;
-    h = (h - 150) / 6 - 10;
-
-    let size = w < h ? w : h;
-    */
-
     arr.forEach(d => {
         d.active = true;
         d.style.width = size + "px";
@@ -194,6 +257,48 @@ Game.createElements = (elGame, data) => {
     });
 
     elGame.addEventListener('click', Game.openCard);
+}
+
+Game.createElementsListen = function(elGame, data){
+    Game.arr = createElementsBase(data);
+    Game.arr.shuffle();
+
+    let w = elGame.clientWidth;
+    let h = elGame.clientHeight;
+    let size = computeSquare(w, h, Game.arr.length);
+    size = size - 4;
+
+    Game.arr.forEach(d => {
+        d.active = true;
+        d.style.width = size + "px";
+        d.style.height = size  + "px";
+        d.firstChild.style.display = 'block';
+    });
+
+    Game.listenRefresh();
+
+    elGame.addEventListener('click', Game.matchCard);
+}   
+
+Game.listenRefresh = () => {
+    Game.elGame.innerHTML = '';
+
+    Game.currentItem = Game.arr.find(i => i.active == true);
+    if(!Game.currentItem){
+        console.log('Done');
+        return;
+    }
+
+    console.log('currentItem: '+ Game.currentItem.getAttribute('key'));
+    let x = Game.arr.filter(i => i.getAttribute('key') != Game.currentItem.getAttribute('key')).slice(0, 4);
+    x.push(Game.currentItem);
+    x.shuffle();
+    Game.currentFirstXItems = x;
+
+    Game.currentFirstXItems.forEach(d => {
+        Game.elGame.append(d);
+    });
+    Game.playSound();
 }
 
 Game.getData = async (gameId) => {

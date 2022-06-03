@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/cz-food.mp3",
+"images" : "./data/cards/potraviny/",
+"collection" : [["biscuit","sušenka",288,1375],["bonbon","bonbón",1825,2810],["bread","chleba",3226,4016],["cheese","sýr",4704,5757],["egg","vajíčko",6232,7183],["lemonade","limonáda",7820,8983],["pie","koláč",9314,10350],["pizza","pizza",10741,11488],["potatoes","brambory",11972,12966],["roll","rohlík",13535,15000],["soup","polévka",15097,16456],["tea","čaj",16736,17627]]
+}

@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/cz-vegetables.mp3",
+"images" : "./data/cards/zelenina/",
+"collection" : [["bananas","banány",284,1386],["beans","fazole",1900,2956],["broccoli","brokolice",3250,4426],["carrot","mrkev",4949,5978],["cauliflower","květák",6648,7796],["cucumber","okurka",8347,9183],["green peas","hrášek",9651,10983],["mushroom","houba",11497,12296],["onion","cibule",12837,13719],["paprika","paprika",14481,15455],["parsley","petržel",16079,17181],["tomato","rajče",17962,18834]]
+}

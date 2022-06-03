@@ -19,4 +19,10 @@
             ,"id": "en-food"
             ,"img": "./data/cards/potraviny/roll.jpg"
         }
+		,
+        {
+            "name": "das Haushaltsgerät"
+            ,"id": "de-home_appliance"
+            ,"img": "./data/cards/titulni/home_appliance.jpg"
+        }
     ]
