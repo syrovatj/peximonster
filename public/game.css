@@ -6,10 +6,42 @@ img{
     border-style: none;
 }
 
+#score {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    height: 40px;
+}
+.active_player {
+    width: 36px;
+    opacity: 100%;
+    border-radius: 50%;
+    padding-top: 3px;
+    font-weight: bold;
+    font-size: 24px;
+    border-color: grey;
+    border-width: 4px;
+    border-style: solid;
+    margin: 0px 20px 0px 20px;
+    opacity: 100%;
+}
+.inactive_player {
+    width: 36px;
+    border-radius: 50%;
+    padding-top: 1px;
+    font-weight: bold;
+    font-size: 24px;
+    border-color: white;
+    border-width: 4px;
+    border-style: solid;
+    margin: 0px 20px 0px 20px;
+    opacity: 20%;
+}
 
 .footer {
     height: 70px;
     display: flex;
+    background-color: white;
 }
 #footer__image{
     width: 70px;
@@ -27,8 +59,8 @@ img{
     padding: 15px 0px 0px 20px;
     font-size: 28px;
 }
-.footer__back-button{
-    margin: 0px 15px 0px auto;
+.footer__back-button {
+    /*margin: 0px 15px 0px auto;*/
     height: 70px;
     width: 70px;
     border-style: none;
@@ -37,9 +69,10 @@ img{
     background-repeat: no-repeat;
     background-position: center;
     background-image: url('../imgs/pe_sipka_leva.png');
+    background-color: inherit;
 }
-.footer__refresh-button{
-    margin: 0px 15px 0px auto;
+.footer__refresh-button {
+    margin: 0px 15px 0px calc(50% - 100px);
     height: 70px;
     width: 70px;
     border-style: none;
@@ -48,6 +81,19 @@ img{
     background-repeat: no-repeat;
     background-position: center;
     background-image: url('../imgs/pe_sipka_ref.png');
+    background-color: inherit;
+}
+.footer__forward-button {
+    margin: 0px 15px 0px auto;
+    height: 70px;
+    width: 70px;
+    border-style: none;
+    cursor: pointer;
+    background-size: 60px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-image: url('../imgs/pe_sipka_prava.png');
+    background-color: inherit;
 }
 .content{
     height: calc(100% - 70px);
@@ -55,6 +101,7 @@ img{
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
+    overflow-y: auto;
 }
 
 .section {
@@ -64,9 +111,10 @@ img{
 }
 
 .section-item {
-    margin: 10px;
-    width: 140px;
-    height: 160px;
+    margin: 5px;
+    width: 110px;
+    /* width: calc(30% - 5px); */
+    height: 130px;
 }
 
 .section-item_img {
@@ -114,6 +162,14 @@ img{
     padding: 5px 10px;
     position: relative;
     z-index: 1;
-    left: 0%;
     transition: opacity 0.6s;
+    white-space: nowrap;
+}
+
+.card-success {
+    box-sizing: border-box;
+    border: 4px solid yellow;
+}
+.card-fail {
+    opacity: 0.4;
 }

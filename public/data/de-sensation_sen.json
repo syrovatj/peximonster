@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/de-sensation_sen.mp3",
+"images" : "./data/cards/sensation-sen/",
+"collection" : [["cheese_is_stinky","Pfui, der Käse stinkt.",22,2301],["flower_smells_good","Hui, die Blume duftet gut.",2885,5143],["sock_smells_bad","Igitt, die Socken stinken schrecklich.",5683,8733],["soop_tastes_good","Hmm, die Suppe schmeckt lecker.",9042,11784],["girl_can_see_the_baloon","Das Mädchen sieht einen Heißluftballon.",12753,15254],["girl_cant_see_the_bird","Das Mädchen sieht den Vogel nicht.",15815,17941],["boy_cant_hear_his_mom","Der Junge hört seine Mutter nicht.",19009,20815],["boy_can_hear_the_thunder","Der Junge hört das Gewitter.",21686,23106]]
+}

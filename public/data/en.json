@@ -1,22 +1,47 @@
 [
         {
-            "name": "Transportation"
-            ,"id": "en_transportation"
-            ,"img": "./data/cards/dopravni_prostredky/airplane.jpg"
+            "name": ""
+            ,"id": "en_transport"
+            ,"img": "./data/cards/titulni/transport.jpg"
         },
         {
-            "name": "Fruits"
-            ,"id": "en-fruits"
-            ,"img": "./data/cards/ovoce/apple.jpg"
+            "name": ""
+            ,"id": "en-food2"
+            ,"img": "./data/cards/titulni/food.jpg"
         },
         {
-            "name": "Furniture"
-            ,"id": "en-furniture"
-            ,"img": "./data/cards/nabytek/arm-chair.jpg"
+            "name": ""
+            ,"id": "en-dishes"
+            ,"img": "./data/cards/titulni/dishes.jpg"
         },
         {
-            "name": "Food"
-            ,"id": "en-food"
-            ,"img": "./data/cards/potraviny/roll.jpg"
+            "name": ""
+            ,"id": "en-home_appliance"
+            ,"img": "./data/cards/titulni/home_appliance.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "en-colors"
+            ,"img": "./data/cards/titulni/colors.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "en-clothes1"
+            ,"img": "./data/cards/titulni/clothes1.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "en-clothes2"
+            ,"img": "./data/cards/titulni/clothes2.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "en-face"
+            ,"img": "./data/cards/titulni/face.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "en-living-places"
+            ,"img": "./data/cards/living_places/town_square.jpg"
         }
     ]

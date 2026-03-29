@@ -12,9 +12,6 @@
 <div class="vlajky">
     <button class="vlajka czech" on:click="{() => push('/pickgame/cz')}"></button>
     <button class="vlajka english" on:click="{() => push('/pickgame/en')}"></button>
-    <button class="vlajka german" on:click="{() => push('/pickgame/de')}"></button>
-    <button class="vlajka french" on:click="{() => push('/pickgame/fr')}"></button>
-</div>
-<div>
-    About Peximonster
+    <!--<button class="vlajka german" on:click="{() => push('/pickgame/de')}"></button>-->
+    <!--<button class="vlajka french" on:click="{() => push('/pickgame/fr')}"></button>-->
 </div>

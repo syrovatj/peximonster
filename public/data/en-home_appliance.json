@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/en-home_appliance.mp3",
+"images" : "./data/cards/home_appliance/",
+"collection" : [["coffee_machine","coffee machine",230,1435],["electric_kettle","electric kettle",2524,3857],["fridge","fridge",4882,5792],["hair_dryer","hair dryer",6791,7855],["home_appliance","home appliance",9085,10456],["iron","iron",11712,12558],["microwave_oven","microwave oven",13404,14724],["mixer","mixer",16043,16928],["oven","oven",17761,18478],["stove","stove",19388,20477],["toaster","toaster",21605,22515],["vacuum_cleaner","vacuum cleaner",23527,24783],["washing_machine","washing machine",25514,26641]]
+}

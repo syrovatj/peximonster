@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/de-transport.mp3",
+"images" : "./data/cards/dopravni_prostredky/",
+"collection" : [["airplane","das Flugzeug",86,1369],["bicycle","das Fahrrad",2044,3163],["boat","das Boot",4022,5240],["bus","der Bus",5990,6947],["car","das Auto",7773,8763],["helicopter","der Hubschrauber",9654,11122],["motorcycle","das Motorrad",11850,13101],["scooter","der Roller",13927,14829],["tractor","der Traktor",15623,16971],["train","der Zug",17722,18950],["tram","die Straßenbahn",19689,21146],["truck","der Lastwagen",21755,23006]]
+}

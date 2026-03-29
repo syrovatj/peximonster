@@ -21,18 +21,33 @@ main {
 	align-items: center;
     height: 100%;
 }
+
 .main_container{
 	height: calc(100% - 90px);
 	width: 100%;
 	max-width: 1080px;
-
 }
 #game {
-	height: calc(100% - 70px);
+	height: calc(100% - 110px);
     z-index: 1;
     text-align: center;
 }
 
+#game-listen {
+	height: calc(100% - 180px);
+    z-index: 1;
+    text-align: center;
+}
+.control-bar {
+	height: 70px;
+}
+.control-bar__replay-btn {
+	background-image: url('../imgs/pe_sound.png');
+	width: 64px;
+	height: 64px;
+	cursor: pointer;
+	border: none;
+}
 .header {
     background-image: url('../imgs/Pexymonster_logo_dlouhe.png');
     flex-shrink: 1;
@@ -43,6 +58,7 @@ main {
     background-position: center;
     display: block;
     margin: 20px 10px;
+	cursor: pointer;
 }
 
 h1{

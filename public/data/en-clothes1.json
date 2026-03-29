@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/en-clothes1.mp3",
+"images" : "./data/cards/clothes1/",
+"collection" : [["blouse","blouse",216,951],["bra","bra",2271,2996],["briefs","briefs",4297,5023],["dress","dress",6248,7096],["pajamas","pajamas",7982,8755],["panties","panties",9377,10178],["shirt","shirt",11177,11846],["shorts","shorts",12393,13137],["skirt","skirt",14127,14815],["socks","socks",15701,16502],["T-shirt","T-shirt",17218,17915],["under-shirt","under-shirt",19018,19800]]
+}

@@ -1,5 +1,5 @@
 {
-"sound_file" : "./data/sounds/de-home_appliance.mp3",
+"sound_file" : "./data/sounds/de-home_appliance.mp3?v=1",
 "images" : "./data/cards/home_appliance/",
-"collection" : [["blender","der Mixer",187,1684],["coffee_machine","die Kaffeemaschine",2671,4628],["electric_kettle","der Wasserkocher",5648,7418],["fridge","der Kühlschrank",8762,10685],["hair_dryer","der Föhn",11638,13067],["iron","das Bügeleisen",14173,16062],["microwave_oven","der Mikrowellenherd",17440,19975],["oven","der BackOfen",21575,23140],["stove","der Kochherd",24518,26305],["toaster","der Toaster",27734,29350],["vacuum_cleaner","der Staubsauger",30865,32719],["washing_machine","die Waschmaschine",34132,35731]]
+"collection" : [["coffee_machine","die Kaffeemaschine",66,1549],["electric_kettle","der Wasserkocher",2118,4012],["fridge","der Kühlschrank",4250,5667],["hair_dryer","der Föhn",6382,7600],["home_appliance","die Haushaltsgeräte",8236,9851],["iron","das Bügeleisen",10712,12341],["microwave_oven","die Mikrowelle",13122,14327],["blender","der Stabmixer",14976,16167],["oven","der Backofen",16909,18180],["stove","der Herd",18869,19941],["waffle_maker","das Waffeleisen",20775,22325],["vacuum_cleaner","der Staubsauger",23093,24443],["washing_machine","die Waschmaschine",25224,26456],["toaster_","der Toaster",26813,27886]]
 }

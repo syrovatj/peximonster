@@ -1,28 +1,37 @@
 [
         {
-            "name": "der Transport"
-            ,"id": "en_transportation"
-            ,"img": "./data/cards/dopravni_prostredky/airplane.jpg"
-        },
-        {
-            "name": "die Frucht"
-            ,"id": "en-fruits"
-            ,"img": "./data/cards/ovoce/apple.jpg"
-        },
-        {
-            "name": "die Möbel"
-            ,"id": "en-furniture"
-            ,"img": "./data/cards/nabytek/arm-chair.jpg"
-        },
-        {
-            "name": "die Speise"
-            ,"id": "en-food"
-            ,"img": "./data/cards/potraviny/roll.jpg"
-        }
-		,
-        {
-            "name": "das Haushaltsgerät"
+            "name": ""
             ,"id": "de-home_appliance"
             ,"img": "./data/cards/titulni/home_appliance.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "de-transport"
+            ,"img": "./data/cards/titulni/transport.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "de-dishes"
+            ,"img": "./data/cards/titulni/dishes.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "de-face"
+            ,"img": "./data/cards/titulni/face.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "de-sensation_prep"
+            ,"img": "./data/cards/titulni/sensation_prep.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "de-sensation_sen"
+            ,"img": "./data/cards/titulni/sensation_sen.jpg"
+        },
+        {
+            "name": ""
+            ,"id": "de-fruits"
+            ,"img": "./data/cards/titulni/fruits.jpg"
         }
     ]

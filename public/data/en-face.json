@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/en-face.mp3",
+"images" : "./data/cards/face/",
+"collection" : [["mouth","mouth",126,924],["chin","chin",1780,2441],["ear","ear",3346,4037],["eye_lashes","eye lashes",5088,6158],["eyebrows","eyebrows",7131,8065],["eyes","eyes",9018,9757],["face","face",10691,11489],["hair","hair",12404,13143],["head","head",14048,14690],["neck","neck",17122,17793],["nose","nose",18280,19117],["tooth","tooth",19982,20644]]
+}

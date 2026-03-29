@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/de-sensation_prep.mp3",
+"images" : "./data/cards/sensation_prep/",
+"collection" : [["tv","der Fernseher",20,1319],["flower","die Blume",1948,3079],["poop","die Kacke",3498,4377],["soup","die Suppe",4953,5938],["socks","die Socken",6849,8064],["lightning","der Blitz",8693,9803],["radio","das Radio",12096,13228],["mother","die Mutter",13804,14882],["cheese","der Käse",15437,16474],["tea","der Tee",17228,18433],["hot_air_balloon","der Heißluftballon",19156,20674],["bird","der Vogel",21376,22245]]
+}

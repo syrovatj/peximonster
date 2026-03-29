@@ -11,7 +11,7 @@
 	});
 
     async function getSets(lang) {
-        fetch("./data/"+ lang +".json?v=100" /*, options */)
+        fetch("./data/"+ lang +".json?v=113" /*, options */)
         .then((response) => response.json())
         .then((data) => {
             console.log(data);
@@ -36,8 +36,6 @@
     </div>
 
     <div class="footer">
-        <div id="footer__image" class="footer__image-silent"></div>
-        <div id="description" class="footer__description"></div>
         <button class="footer__back-button" on:click="{goBack}"></button>
     </div>
 </div>

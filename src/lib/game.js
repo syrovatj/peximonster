@@ -1,4 +1,5 @@
-import {Howl} from 'howler';
+import { Howl } from 'howler';
+import { scores } from './stores';
 
 export let Game = {};
 Game.currentItem = '';
@@ -6,7 +7,17 @@ Game.currentFirstXItems = [];
 Game.arr = [];
 Game.arrCopy = [];
 Game.elGame = '';
+Game.data = null;
+Game.gameSounds = {};
+Game.players = [{name: "Black", active: true, score: 0, cls: "active_player", fontColor: "white"}, {name: "White", active: false, score: 0, cls: "inactive_player", fontColor: "black"}];
+let playerIndex = 0;
 
+scores.set(Game.players);
+
+Game.resetScore = () => {
+    Game.players = [{name: "Black", active: true, score: 0, cls: "active_player", fontColor: "white"}, {name: "White", active: false, score: 0, cls: "inactive_player", fontColor: "black"}];
+    scores.set(Game.players);
+}
 
 function computeSquare(x, y, n){
     var ratio = x / y;
@@ -90,10 +101,9 @@ Game.refresh = (elGame) => {
         }
     )
     
-
 }
 
-Game.matchCard = (e) => {
+Game.openCardListen = (e) => {
     let card = e.target;
 
     if(e.target.tagName == 'IMG'){
@@ -106,15 +116,36 @@ Game.matchCard = (e) => {
     let cardKey = card.getAttribute('key');
 
     console.log('Image key clicked: ', cardKey);
+//match
     if(cardKey == Game.currentItem.getAttribute('key')){
-        //match
+        Game.addScore();
+        card.classList.add('card-success');
+        Game.arr.forEach(p => { if(p.getAttribute('key') != cardKey) {p.classList.add('card-fail');} });
+        Game.gameSounds.success
+        Game.gameSounds.success.play();
         console.log('Match');
         card.active = false;
-        Game.listenRefresh();
+        setTimeout(function() {
+            Game.listenRefresh();
+            Game.nextPlayer();
+          }, 1500);
     }else{
+//no match
+        
+        console.log(Game.players[playerIndex]);
         console.log('No match');
+        card.classList.add('card-fail');
+        Game.gameSounds.fail.play();
+        
+        setTimeout(function() {
+            //card.style.border = 'none';
+            Game.playSound();
+            Game.nextPlayer();
+        }, 1000);
     }
 }
+
+let scoreCard = '';
 
 Game.openCard = (e) => {
     let card = e.target;
@@ -135,12 +166,19 @@ Game.openCard = (e) => {
         return;
     }
 
-    let tooltip = document.getElementById("tooltip");
+    let tooltip = document.getElementById("tooltip");  
+    tooltip.style.left = '0px';  
     tooltip.textContent = card.getAttribute('text');
     tooltip.style.position = 'absolute';
-    tooltip.style.left = getOffset(card).left + 'px';
-    tooltip.style.top = getOffset(card).top - 45 + 'px';
     tooltip.style.display = 'block';
+    let maxLeft = window.innerWidth - tooltip.offsetWidth;
+    if(getOffset(card).left > maxLeft){
+        tooltip.style.left = maxLeft + 'px';
+    }else{
+        tooltip.style.left = getOffset(card).left + 'px';
+    }
+    tooltip.style.top = getOffset(card).top - 45 + 'px';
+    
 
 
 //    img.style.display = 'block';
@@ -158,12 +196,13 @@ Game.openCard = (e) => {
     if(img.style.display == 'none'){
         img.style.display = 'block';
         console.log(card.getAttribute('text'));
-        elDescription.innerHTML = card.getAttribute('text');
+        //elDescription.innerHTML = card.getAttribute('text');
 
+        /*
         let footerImageDiv = document.getElementById('footer__image');
         footerImageDiv.classList.remove('footer__image-silent');
         footerImageDiv.classList.add('footer__image-speak');
-
+*/
         if(!state.firstImage){ //vse zavrene
             state.firstImage = card;
             console.log('First image: ', state.firstImage);
@@ -171,13 +210,21 @@ Game.openCard = (e) => {
             state.secondImage = card;
             console.log('Second img:', state.secondImage)
             if(state.secondImage.style.display == 'none'){state.secondImage.style.display = 'block'}
+            
+            //Match
+            if(state.firstImage.getAttribute('key') == state.secondImage.getAttribute('key')){ 
 
-            if(state.firstImage.getAttribute('key') == state.secondImage.getAttribute('key')){ //shoda
                 state.firstImage.active = false;
                 state.secondImage.active = false;
                 state.firstImage = null;
                 state.secondImage = null;
-            }else{
+                
+                Game.addScore();
+                setTimeout(()=>{
+                    tooltip.style.display = 'none';
+                }, 1500);
+            }else{  //No Match
+
                 state.lock = true;
                 state.closeCardsTimeout =
                 setTimeout(()=>{
@@ -187,21 +234,43 @@ Game.openCard = (e) => {
                         state.secondImage = null;
                         state.lock = false;
                         tooltip.style.display = 'none';
+
+                        Game.nextPlayer();
                 }, 1500);
             }
         }
     }
 }
 
-Game.createSound = (data) => {
+Game.addScore = () => {
+    Game.players[playerIndex].score += 1;                
+    scores.set(Game.players);
+}
+
+Game.nextPlayer = () => {
+    Game.players[playerIndex].cls = "inactive_player";
+    if(playerIndex == Game.players.length -1) {playerIndex = 0;}else {playerIndex +=1 }
+    Game.players[playerIndex].cls = "active_player";
+    scores.set(Game.players);
+}
+
+Game.createSound = () => {
     sounds = new Howl({
-        src: [data.sound_file]  //['./data/sounds/en-food.mp3']
+        src: [Game.data.sound_file]  //['./data/sounds/en-food.mp3']
         });
-        data.collection.forEach((item) => {
+        Game.data.collection.forEach((item) => {
             let a = [item[2], item[3], item[0]];
             console.log('Start stop arr: ', a)
             sounds._sprite[item[0].trim()] = [item[2], (item[3] - item[2])];
         })
+        Game.gameSounds.success = new Howl({src: ['./res/success.mp3']});
+        /*Game.gameSounds.success = new Howl({src: ['./res/success.mp3'], onend: () => {
+            console.log('Finished!');
+          }});*/
+        //Game.gameSounds.success.on('end', () => {console.log('Success sound OnEnd');});
+        Game.gameSounds.fail = new Howl({src: ['./res/fail2.mp3']});
+
+        //sounds.on('end', () => {console.log('Success sound OnEnd');});
 }
 
 Game.playSound = () => {
@@ -232,10 +301,10 @@ function createElementsBase(data){
     return arr;
 }
 
-Game.createElements = (elGame, data) => {
+Game.createElements = (elGame) => {
     console.log('Creating elements')
     
-    let arr = createElementsBase(data);
+    let arr = createElementsBase(Game.data);
     arr.forEach(el => {
         let div2 = el.cloneNode(true);
         arr.push(div2);
@@ -243,9 +312,8 @@ Game.createElements = (elGame, data) => {
 
     arr.shuffle();
 
-    //let elGame = document.getElementById('game');
     let w = elGame.clientWidth;
-    let h = elGame.clientHeight;
+    let h = elGame.clientHeight - 2;
     let size = computeSquare(w, h, arr.length);
     size = size - 4;
 
@@ -259,8 +327,8 @@ Game.createElements = (elGame, data) => {
     elGame.addEventListener('click', Game.openCard);
 }
 
-Game.createElementsListen = function(elGame, data){
-    Game.arr = createElementsBase(data);
+Game.createElementsListen = function(elGame){
+    Game.arr = createElementsBase(Game.data);
     Game.arr.shuffle();
 
     let w = elGame.clientWidth;
@@ -277,12 +345,11 @@ Game.createElementsListen = function(elGame, data){
 
     Game.listenRefresh();
 
-    elGame.addEventListener('click', Game.matchCard);
-}   
+    elGame.addEventListener('click', Game.openCardListen);
+}
 
 Game.listenRefresh = () => {
     Game.elGame.innerHTML = '';
-
     Game.currentItem = Game.arr.find(i => i.active == true);
     if(!Game.currentItem){
         console.log('Done');
@@ -290,19 +357,20 @@ Game.listenRefresh = () => {
     }
 
     console.log('currentItem: '+ Game.currentItem.getAttribute('key'));
-    let x = Game.arr.filter(i => i.getAttribute('key') != Game.currentItem.getAttribute('key')).slice(0, 4);
+    let x = Game.arr.filter(i => i.getAttribute('key') != Game.currentItem.getAttribute('key')).slice(0, 3);
     x.push(Game.currentItem);
     x.shuffle();
     Game.currentFirstXItems = x;
 
     Game.currentFirstXItems.forEach(d => {
+        d.classList.remove('card-fail', 'card-success');
         Game.elGame.append(d);
     });
     Game.playSound();
 }
 
 Game.getData = async (gameId) => {
-    let url = "./data/" + gameId +".json"
+    let url = "./data/" + gameId +".json?v=102"
     const response = await fetch(url, {
         method: 'GET',
         headers: {
@@ -312,5 +380,6 @@ Game.getData = async (gameId) => {
     })
     
     const data = await response.json();
+    Game.data = data;
     return data;
 }

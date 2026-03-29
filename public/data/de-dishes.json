@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/de-dishes.mp3",
+"images" : "./data/cards/dishes/",
+"collection" : [["bowl","die Schüssel",238,1838],["cup","die kleine Tasse",2160,3614],["fork","die Gabel",4237,5317],["knife","das Messer",5691,6906],["lid","der Topfdeckel",7322,8693],["mug","die große Tasse",9347,10936],["pan","die Pfanne",11798,12858],["plate","der flache Teller",13616,14956],["pot","der Topf",15579,16950],["soup_plate","der Suppenteller",17210,18550],["spoon","der Löffel",19204,20211],["tea_pot","die Teekanne",20980,22133]]
+}

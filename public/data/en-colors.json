@@ -1,0 +1,5 @@
+{
+"sound_file" : "./data/sounds/en-colors.mp3",
+"images" : "./data/cards/colors/",
+"collection" : [["black","black",195,935],["blue","blue",2012,2729],["brown","brown",3817,4622],["gray","gray",6155,6927],["green","green",8233,9081],["light_brown","light brown",10353,11463],["orange","orange",12909,13747],["purple","purple",15345,16020],["red","red",16835,17553],["violet","violet",18837,19631],["white","white",20675,21273],["yellow","yellow",22350,23067]]
+}

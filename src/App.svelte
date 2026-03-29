@@ -5,6 +5,7 @@
 	import ViewPickGame from './components/ViewPickGame.svelte';
 	import ViewGame from './components/ViewGame.svelte';
 	import ViewGameListen from './components/ViewGameListen.svelte';
+	import {push} from 'svelte-spa-router'
 
 	//export let name;
 	
@@ -16,9 +17,13 @@
 		"/listen/:gameid": ViewGameListen
 	}
 
+	function goHome(){
+		push('/');
+	}
+
 </script>
 
 <main>
-<div class="header"></div>
+<div class="header" on:click="{goHome}"></div>
 	<Router {routes} />
 </main>

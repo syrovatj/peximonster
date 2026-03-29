@@ -1,0 +1,60 @@
+[
+  {
+    "name": "Doprava",
+    "id": "cz-transportation",
+    "img": "./data/cards/titulni/transport.jpg"
+  },
+  {
+    "name": "Ovoce",
+    "id": "cz-fruits",
+    "img": "./data/cards/titulni/fruits.jpg"
+  },
+  {
+    "name": "Zelenina",
+    "id": "cz-vegetables",
+    "img": "./data/cards/titulni/vegetables.jpg"
+  },
+  {
+    "name": "Nábytek",
+    "id": "cz-furniture",
+    "img": "./data/cards/titulni/furniture.jpg"
+  },
+  {
+    "name": "Jídlo",
+    "id": "cz-food",
+    "img": "./data/cards/titulni/food.jpg"
+  },
+  {
+    "name": "Oblečení 1",
+    "id": "cz-clothes1",
+    "img": "./data/cards/titulni/clothes1.jpg"
+  },
+  {
+    "name": "Oblečení 2",
+    "id": "cz-clothes2",
+    "img": "./data/cards/titulni/clothes2.jpg"
+  },
+  {
+    "name": "Nádobí",
+    "id": "cz-dishes",
+    "img": "./data/cards/titulni/dishes.jpg"
+  },
+  {
+    "name": "Čísla",
+    "id": "cz-numbers",
+    "img": "./data/cards/titulni/numbers.jpg"
+  },
+  {
+    "name": "Přírodní úkazy",
+    "id": "cz-nature",
+    "img": "./data/cards/nature/cloud.jpg"
+  },
+  {
+    "name": "Bydlení",
+    "id": "cz-living_places",
+    "img": "./data/cards/living_places/village.jpg"
+  }
+
+
+
+]
