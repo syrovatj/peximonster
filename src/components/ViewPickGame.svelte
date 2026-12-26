@@ -1,41 +1,48 @@
 <script>
-    import { onMount } from 'svelte';
-    import {push, pop, replace} from 'svelte-spa-router'
+	import { onMount } from 'svelte';
+	import { push } from 'svelte-spa-router';
 
-    export let params = {};
-    let games = [];
-    
+	let { params = {} } = $props();
 
-    onMount(async () => {
-		getSets(params.lang);
+	let games = $state([]);
+
+	onMount(async () => {
+		try {
+			const response = await fetch(`./data/${params.lang}.json`);
+			games = await response.json();
+		} catch (error) {
+			console.warn(error);
+		}
 	});
 
-    async function getSets(lang) {
-        fetch("./data/"+ lang +".json?v=113" /*, options */)
-        .then((response) => response.json())
-        .then((data) => {
-            console.log(data);
-            games = data;
-        })
-        .catch((error) => {
-            console.warn(error);
-        });
-    }
-    function goBack(){
-        push('/picklanguage');
-    }
+	function goBack() {
+		push('/picklanguage');
+	}
 </script>
-<div class="main_container">
-    <div class="content" id="game">
-        {#each games as g}
-            <div class="section-item" on:click="{() => push('/game/' + g.id)}">
-                <img class="section-item_img" data-gameid="{g.id}" src="{g.img}" alt="{g.name}">
-                {g.name}
-            </div>
-        {/each}
-    </div>
 
-    <div class="footer">
-        <button class="footer__back-button" on:click="{goBack}"></button>
-    </div>
+<div class="main_container">
+	<div class="content" id="game">
+		{#each games as g (g.id)}
+			<button type="button" class="section-item" onclick={() => push('/game/' + g.id)}>
+				<img class="section-item_img" src={g.img} alt={g.name}>
+				{g.name}
+			</button>
+		{/each}
+	</div>
+
+	<div class="footer">
+		<button class="footer__back-button" aria-label="Back" onclick={goBack}></button>
+	</div>
 </div>
+
+<style>
+	/* Deck tiles are buttons now; strip the default button chrome so they
+	   look exactly like the old divs. */
+	.section-item {
+		background: none;
+		border: none;
+		border-radius: 0;
+		padding: 0;
+		cursor: pointer;
+	}
+</style>

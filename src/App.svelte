@@ -1,29 +1,35 @@
 <script>
-	import Router from 'svelte-spa-router';
-	import ViewHome from './components/ViewHome.svelte';
+	import Router, { push } from 'svelte-spa-router';
 	import ViewPickLanguage from './components/ViewPickLanguage.svelte';
 	import ViewPickGame from './components/ViewPickGame.svelte';
 	import ViewGame from './components/ViewGame.svelte';
 	import ViewGameListen from './components/ViewGameListen.svelte';
-	import {push} from 'svelte-spa-router'
 
-	//export let name;
-	
-	let routes = {
-		"/": ViewPickLanguage,
-		"/picklanguage": ViewPickLanguage,
-		"/pickgame/:lang": ViewPickGame,
-		"/game/:gameid": ViewGame,
-		"/listen/:gameid": ViewGameListen
-	}
+	const routes = {
+		'/': ViewPickLanguage,
+		'/picklanguage': ViewPickLanguage,
+		'/pickgame/:lang': ViewPickGame,
+		'/game/:gameid': ViewGame,
+		'/listen/:gameid': ViewGameListen,
+	};
 
-	function goHome(){
+	function goHome() {
 		push('/');
 	}
-
 </script>
 
 <main>
-<div class="header" on:click="{goHome}"></div>
+	<button type="button" class="header" aria-label="Home" onclick={goHome}></button>
 	<Router {routes} />
 </main>
+
+<style>
+	/* The header logo is a button now; strip the default button chrome
+	   so it looks exactly like the old div (game.css keeps the logo image). */
+	.header {
+		background-color: transparent;
+		border: none;
+		border-radius: 0;
+		padding: 0;
+	}
+</style>

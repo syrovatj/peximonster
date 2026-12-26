@@ -1,59 +1,158 @@
 <script>
-    import {Game} from '../lib/game'
-    import { onMount } from 'svelte';
-    import {push, pop, replace} from 'svelte-spa-router'
-    import {scores} from '../lib/stores'
+	import { onMount } from 'svelte';
+	import { push } from 'svelte-spa-router';
+	import { sounds } from '../lib/audio';
+	import { loadDeck, buildMemoryCards } from '../lib/deck';
 
-    export let params = {};
+	let { params = {} } = $props();
 
-    onMount(async () => {
-        if(!params.gametype){
-            
-        }
-		startGame();
-	});
+	let deck = null;             // not rendered, so no $state needed
+	let cards = $state([]);      // [{id, key, text, src, flipped, matched}, ...]
+	let players = $state([
+		{ name: 'Black', score: 0, fontColor: 'white' },
+		{ name: 'White', score: 0, fontColor: 'black' },
+	]);
+	let turn = $state(0);        // index of the active player
+	let first = $state(null);    // first flipped card of the current pair
+	let second = $state(null);
+	let locked = $state(false);  // input locked while two mismatched cards show
 
-    function refresh(){
-        console.log('refresh clicked')
-        let elGame = document.getElementById('game');
-        Game.refresh(elGame);
-        Game.resetScore();
-    }
+	let finished = $derived(cards.length > 0 && cards.every((c) => c.matched));
 
-    function goBack(){
-        push('/pickgame/' + params.gameid.substring(0, 2));
-        Game.resetScore();
-    }
+	onMount(startGame);
 
-    function goForward(){
-        push('/listen/' + params.gameid);
-        Game.resetScore();
-    }
+	async function startGame() {
+		deck = await loadDeck(params.gameid);
+		sounds.loadDeck(deck.sound_file, deck.collection);
+		cards = buildMemoryCards(deck);
+	}
 
-    async function startGame() {
-        Game.data = await Game.getData(params.gameid);
-        //let elDescription = document.getElementById('description');
-        //Game.setElDescription(elDescription);
-        console.log('Called async' , Game.data);
-        let elGame = document.getElementById('game');
-        Game.createElements(elGame);
-        Game.createSound();
-    }
+	function restart() {
+		if (!deck) return;
+		cards = buildMemoryCards(deck);
+		players.forEach((p) => (p.score = 0));
+		turn = 0;
+		first = second = null;
+		locked = false;
+	}
 
+	function onCardClick(card) {
+		if (locked || card.flipped || card.matched) return;
+
+		card.flipped = true;
+		sounds.playWord(card.key);
+
+		if (!first) {
+			first = card;
+			return;
+		}
+		second = card;
+
+		if (first.key === second.key) {
+			// Match: cards stay face-up, the scoring player keeps the turn.
+			first.matched = second.matched = true;
+			players[turn].score += 1;
+			sounds.playSuccess();
+			first = second = null;
+		} else {
+			// Mismatch: flip back after a moment, then pass the turn.
+			locked = true;
+			sounds.playFail();
+			setTimeout(() => {
+				first.flipped = second.flipped = false;
+				first = second = null;
+				turn = (turn + 1) % players.length;
+				locked = false;
+			}, 1500);
+		}
+	}
+
+	function goBack() {
+		push('/pickgame/' + params.gameid.substring(0, 2));
+	}
+
+	function goListen() {
+		push('/listen/' + params.gameid);
+	}
 </script>
+
 <div class="main_container">
-    <div id="score">
-        {#each $scores as p}
-            <div id={p.name} class={p.cls} style="background-color: {p.name}; color: {p.fontColor}">{p.score}</div> 
-        {/each}
-    </div>
-    <div id="game"></div>
-    <div class="footer">
-        <!--<div id="footer__image" class="footer__image-silent"></div>
-        <div id="description" class="footer__description"></div>-->
-        <button class="footer__back-button" on:click="{goBack}"></button>
-        <button class="footer__refresh-button" on:click="{refresh}"></button>
-        <button class="footer__forward-button" on:click="{goForward}"></button>
-        <div class="cardTooltip" id="tooltip" style="display: none;"></div>
-    </div>
+	<div id="score">
+		{#each players as p, i (p.name)}
+			<div
+				id={p.name}
+				class={i === turn ? 'active_player' : 'inactive_player'}
+				style="color: {p.fontColor}"
+			>{p.score}</div>
+		{/each}
+	</div>
+
+	{#if finished}
+		<p class="finished">Done!</p>
+	{/if}
+
+	<div id="game" class="board">
+		{#each cards as card (card.id)}
+			<button class="game__card" onclick={() => onCardClick(card)}>
+				<img
+					class="cardImg"
+					src={card.src}
+					alt={card.text}
+					hidden={!(card.flipped || card.matched)}
+				>
+				{#if card.flipped || card.matched}
+					<span class="word">{card.text}</span>
+				{/if}
+			</button>
+		{/each}
+	</div>
+
+	<div class="footer">
+		<button class="footer__back-button" aria-label="Back" onclick={goBack}></button>
+		<button class="footer__refresh-button" aria-label="Restart" onclick={restart}></button>
+		<button class="footer__forward-button" aria-label="Listening game" onclick={goListen}></button>
+	</div>
 </div>
+
+<style>
+	/* The grid replaces the old computeSquare() pixel math:
+	   CSS fits as many square cards as possible into #game. */
+	.board {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+		gap: 4px;
+		align-content: start;
+		overflow-y: auto;
+	}
+
+	.board .game__card {
+		position: relative;
+		float: none; /* grid items can't float; undo game.css */
+		margin: 0;
+		width: 100%;
+		aspect-ratio: 1;
+	}
+
+	.board .cardImg {
+		display: block;
+	}
+
+	.board .word {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		background: rgba(255, 255, 255, 0.85);
+		font-size: 13px;
+		line-height: 1.2;
+		padding: 2px 4px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.finished {
+		font-size: 28px;
+		margin: 10px 0;
+	}
+</style>
