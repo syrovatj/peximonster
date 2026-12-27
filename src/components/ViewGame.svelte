@@ -3,6 +3,7 @@
 	import { push } from 'svelte-spa-router';
 	import { sounds } from '../lib/audio';
 	import { loadDeck, buildMemoryCards } from '../lib/deck';
+	import { computeTileLayout } from '../lib/layout';
 
 	let { params = {} } = $props();
 
@@ -19,7 +20,20 @@
 
 	let finished = $derived(cards.length > 0 && cards.every((c) => c.matched));
 
-	onMount(startGame);
+	// Board pixel size, updated live by a ResizeObserver (the old
+	// computeSquare() was only run once, at creation).
+	let boardEl;
+	let boardSize = $state({ w: 0, h: 0 });
+	let layout = $derived(computeTileLayout(boardSize.w, boardSize.h, cards.length));
+
+	onMount(() => {
+		startGame();
+		const observer = new ResizeObserver(([entry]) => {
+			boardSize = { w: entry.contentRect.width, h: entry.contentRect.height };
+		});
+		if (boardEl) observer.observe(boardEl);
+		return () => observer.disconnect();
+	});
 
 	async function startGame() {
 		deck = await loadDeck(params.gameid);
@@ -90,7 +104,12 @@
 		<p class="finished">Done!</p>
 	{/if}
 
-	<div id="game" class="board">
+	<div
+		id="game"
+		class="board"
+		bind:this={boardEl}
+		style={layout ? `grid-template-columns: repeat(${layout.cols}, ${layout.tile}px)` : undefined}
+	>
 		{#each cards as card (card.id)}
 			<button class="game__card" onclick={() => onCardClick(card)}>
 				{#if card.flipped || card.matched}
@@ -109,8 +128,10 @@
 </div>
 
 <style>
-	/* The grid replaces the old computeSquare() pixel math:
-	   CSS fits as many square cards as possible into #game. */
+	/* Tile size is computed from the board size + card count by
+	   computeTileLayout() (ported from the old computeSquare())
+	   and applied inline; the auto-fill rule below is only the
+	   pre-measurement fallback. */
 	.board {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));

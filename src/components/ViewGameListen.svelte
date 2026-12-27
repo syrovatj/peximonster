@@ -3,6 +3,7 @@
 	import { push } from 'svelte-spa-router';
 	import { sounds } from '../lib/audio';
 	import { loadDeck, buildListenItems, shuffle } from '../lib/deck';
+	import { computeTileLayout } from '../lib/layout';
 
 	let { params = {} } = $props();
 
@@ -20,7 +21,20 @@
 		items.length > 0 && round.length === 0 && items.every((i) => i.done),
 	);
 
-	onMount(startGame);
+	// Board pixel size, updated live by a ResizeObserver (the old
+	// computeSquare() was only run once, at creation).
+	let boardEl;
+	let boardSize = $state({ w: 0, h: 0 });
+	let layout = $derived(computeTileLayout(boardSize.w, boardSize.h, round.length));
+
+	onMount(() => {
+		startGame();
+		const observer = new ResizeObserver(([entry]) => {
+			boardSize = { w: entry.contentRect.width, h: entry.contentRect.height };
+		});
+		if (boardEl) observer.observe(boardEl);
+		return () => observer.disconnect();
+	});
 
 	async function startGame() {
 		const deck = await loadDeck(params.gameid);
@@ -100,7 +114,12 @@
 		<p class="finished">Done!</p>
 	{/if}
 
-	<div id="game-listen" class="board">
+	<div
+		id="game-listen"
+		class="board"
+		bind:this={boardEl}
+		style={layout ? `grid-template-columns: repeat(${layout.cols}, ${layout.tile}px)` : undefined}
+	>
 		{#each round as card (card.key)}
 			<button
 				class="game__card {results[card.key] === 'success' ? 'card-success' : ''} {results[card.key] === 'fail' ? 'card-fail' : ''}"
@@ -118,6 +137,10 @@
 </div>
 
 <style>
+	/* Tile size is computed from the board size + card count by
+	   computeTileLayout() (ported from the old computeSquare())
+	   and applied inline; the auto-fill rule below is only the
+	   pre-measurement fallback. */
 	.board {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
