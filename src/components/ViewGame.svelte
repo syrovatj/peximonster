@@ -57,7 +57,6 @@
 		} else {
 			// Mismatch: flip back after a moment, then pass the turn.
 			locked = true;
-			sounds.playFail();
 			setTimeout(() => {
 				first.flipped = second.flipped = false;
 				first = second = null;
@@ -94,14 +93,9 @@
 	<div id="game" class="board">
 		{#each cards as card (card.id)}
 			<button class="game__card" onclick={() => onCardClick(card)}>
-				<img
-					class="cardImg"
-					src={card.src}
-					alt={card.text}
-					hidden={!(card.flipped || card.matched)}
-				>
 				{#if card.flipped || card.matched}
-					<span class="word">{card.text}</span>
+					<img class="cardImg" src={card.src} alt={card.text}>
+					<span class="word" class:word-mid={card.text.length > 12} class:word-long={card.text.length > 20}>{card.text}</span>
 				{/if}
 			</button>
 		{/each}
@@ -146,9 +140,23 @@
 		font-size: 13px;
 		line-height: 1.2;
 		padding: 2px 4px;
-		white-space: nowrap;
+		/* Wrap long words instead of cutting them; clamp so very
+		   long ones never overflow the card. */
+		white-space: normal;
+		overflow-wrap: break-word;
 		overflow: hidden;
-		text-overflow: ellipsis;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+	}
+
+	.board .word-mid {
+		font-size: 11px;
+	}
+
+	.board .word-long {
+		font-size: 9px;
 	}
 
 	.finished {
