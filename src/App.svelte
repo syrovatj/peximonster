@@ -1,9 +1,11 @@
 <script>
-	import Router, { push } from 'svelte-spa-router';
+	import Router, { push, replace } from 'svelte-spa-router';
 	import ViewPickLanguage from './components/ViewPickLanguage.svelte';
 	import ViewPickGame from './components/ViewPickGame.svelte';
 	import ViewGame from './components/ViewGame.svelte';
 	import ViewGameListen from './components/ViewGameListen.svelte';
+	import ViewSettings from './components/ViewSettings.svelte';
+	import { getLanguage } from './lib/settings.js';
 
 	const routes = {
 		'/': ViewPickLanguage,
@@ -11,7 +13,16 @@
 		'/pickgame/:lang': ViewPickGame,
 		'/game/:gameid': ViewGame,
 		'/listen/:gameid': ViewGameListen,
+		'/settings/:lang': ViewSettings,
 	};
+
+	// If a language is already saved, skip the language screen on startup and
+	// jump straight to its deck picker.
+	const savedLanguage = getLanguage();
+	const hash = window.location.hash;
+	if (savedLanguage && (hash === '' || hash === '#/' || hash === '#/picklanguage')) {
+		replace('/pickgame/' + savedLanguage);
+	}
 
 	function goHome() {
 		push('/');

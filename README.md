@@ -22,7 +22,11 @@ npm run preview    # serve the production build locally
 ## How it works
 
 - **Routes** are hash-based (so the app works as plain static files):
-  `#/picklanguage` → `#/pickgame/:lang` → `#/game/:gameid` / `#/listen/:gameid`
+  `#/picklanguage` → `#/pickgame/:lang` → `#/game/:gameid` / `#/listen/:gameid`,
+  plus `#/settings/:lang` (reached from the deck picker's footer).
+- **Settings** (`src/lib/settings.js`) persist to `localStorage`. The chosen
+  language is remembered, so reopening the app skips the language screen and
+  goes straight to that language's deck picker.
 - **Decks** live in `public/data/<gameid>.json`:
 
   ```json
@@ -46,4 +50,5 @@ npm run preview    # serve the production build locally
 2. Record one MP3 per deck (into `public/data/sounds/`) with start/end times per
    word — copy the format of an existing deck.
 3. Add the deck to `public/data/<lang>.json`.
-4. Uncomment the language button in `src/components/ViewPickLanguage.svelte`.
+4. Add the language to the `languages` list in `src/components/ViewSettings.svelte`
+   (and uncomment its button in `src/components/ViewPickLanguage.svelte`).
