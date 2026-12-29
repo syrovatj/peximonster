@@ -158,7 +158,7 @@
 		left: 0;
 		right: 0;
 		background: rgba(255, 255, 255, 0.85);
-		font-size: 13px;
+		font-size: 16px;
 		line-height: 1.2;
 		padding: 2px 4px;
 		/* Wrap long words instead of cutting them; clamp so very
@@ -173,11 +173,11 @@
 	}
 
 	.board .word-mid {
-		font-size: 11px;
+		font-size: 13px;
 	}
 
 	.board .word-long {
-		font-size: 9px;
+		font-size: 10px;
 	}
 
 	.finished {
