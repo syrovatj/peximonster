@@ -35,14 +35,19 @@
 			draw: 'Égalité !',
 		},
 	};
-	const t = STRINGS[gameid.slice(0, 2)] ?? STRINGS.en;
+	const t = $derived(STRINGS[gameid.slice(0, 2)] ?? STRINGS.en);
 
-	const scores = players.map((p) => p.score);
-	const best = scores.length ? Math.max(...scores) : 0;
-	const isDraw = players.length > 1 && players.every((p) => p.score === best);
-	const winner = players.find((p) => p.score === best);
+	const best = $derived(
+		players.length ? Math.max(...players.map((p) => p.score)) : 0,
+	);
+	const isDraw = $derived(
+		players.length > 1 && players.every((p) => p.score === best),
+	);
+	const winner = $derived(players.find((p) => p.score === best));
 
-	const title = isDraw || !winner ? t.draw : t.win(winner.name === 'Black' ? t.black : t.white);
+	const title = $derived(
+		isDraw || !winner ? t.draw : t.win(winner.name === 'Black' ? t.black : t.white),
+	);
 </script>
 
 <div class="winner">
@@ -50,7 +55,9 @@
 	<p class="winner__title">{title}</p>
 	<div class="winner__scores">
 		{#each players as p (p.name)}
-			<div class="winner__chip" class:winner__chip--winner={!isDraw && p.score === best}>
+			<div
+				class={['winner__chip', !isDraw && p.score === best && 'winner__chip--winner']}
+			>
 				<span class="winner__crown" aria-hidden="true">👑</span>
 				<span
 					class="winner__circle {p.name === 'Black'

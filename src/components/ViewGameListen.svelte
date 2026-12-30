@@ -11,6 +11,16 @@
 		CORRECT_DELAY_MS,
 		WRONG_DELAY_MS,
 	} from '../lib/engine-listen';
+	import {
+		getRoomInfo,
+		sendGame,
+		setGameHandler,
+		clearGameHandler,
+		setPresenceHandler,
+		clearPresenceHandler,
+		leavePlayRoom,
+		roomSeed,
+	} from '../lib/net.js';
 	import WinnerPanel from './WinnerPanel.svelte';
 
 	let { params = {} } = $props();
@@ -18,6 +28,13 @@
 	let deck = null; // not rendered, so no $state needed
 	let game = $state(null); // engine state; null until the deck has loaded
 	let timer = null; // pending feedback delay, cleared on restart/unmount
+
+	// Multiplayer, when a play room is open: the host is player 0 ("Black"),
+	// the guest is player 1 ("White"). Both clients derive the same rounds from
+	// the room code + deck id, so no card data crosses the wire. Plain lets:
+	// the handlers read them, the template never does.
+	let online = false;
+	let myTurn = 0;
 
 	// Board pixel size, updated live by a ResizeObserver (the old
 	// computeSquare() was only run once, at creation).
@@ -33,26 +50,76 @@
 			boardSize = { w: entry.contentRect.width, h: entry.contentRect.height };
 		});
 		if (boardEl) observer.observe(boardEl);
+
+		// Apply the other player's actions as they arrive, and notice when
+		// they leave. Handlers are identity-cleared, so a fast route change
+		// cannot wipe the incoming view's handler.
+		const onGame = (action) => {
+			if (action?.t === 'answer' && action.key) applyAnswer(action.key);
+			else if (action?.t === 'restart') applyRestart();
+		};
+		const onPresence = (peerId, joined) => {
+			if (!joined) {
+				const info = getRoomInfo();
+				if (info) push('/play/' + info.roomId);
+			}
+		};
+		setGameHandler(onGame);
+		setPresenceHandler(onPresence);
+
 		return () => {
 			observer.disconnect();
 			clearTimeout(timer);
+			clearGameHandler(onGame);
+			clearPresenceHandler(onPresence);
 		};
 	});
+
+	/** A fresh game: locally seeded, or seeded from the room when online. */
+	function freshGame() {
+		const info = getRoomInfo();
+		online = info !== null;
+		myTurn = info?.isHost ? 0 : 1;
+		if (!online) return createGame(deck);
+		return createGame(deck, { seed: roomSeed(info.roomId, params.gameid) });
+	}
 
 	async function startGame() {
 		clearTimeout(timer);
 		timer = null;
 		deck = await loadDeck(params.gameid);
 		sounds.loadDeck(deck.sound_file, deck.collection);
-		const next = createGame(deck);
-		game = next;
+		game = freshGame();
 		// The first word is spoken as the board appears.
-		if (next.currentKey) sounds.playWord(next.currentKey);
+		if (game.currentKey) sounds.playWord(game.currentKey);
+	}
+
+	/** Restart without broadcasting — this is the other player's action. */
+	function applyRestart() {
+		clearTimeout(timer);
+		timer = null;
+		game = freshGame();
+		if (game.currentKey) sounds.playWord(game.currentKey);
+	}
+
+	function restart() {
+		if (!deck) return;
+		applyRestart();
+		if (online) sendGame({ t: 'restart' });
 	}
 
 	function onCardClick(key) {
-		// The engine rejects taps unless it is this player's turn to answer,
-		// so there is no guard here.
+		// In multiplayer only the player whose turn it is may answer — the
+		// engine has no turn lock, because single-player shares one screen.
+		// It still rejects taps outside the current round, so there is no
+		// other guard here.
+		if (online && game.turn !== myTurn) return;
+		applyAnswer(key);
+		if (online) sendGame({ t: 'answer', key });
+	}
+
+	/** Answer locally and schedule the feedback delay; used for both players. */
+	function applyAnswer(key) {
 		const { state, effects } = answer(game, key);
 		game = state;
 		play(effects, game.currentKey);
@@ -80,7 +147,9 @@
 		sounds.playWord(game?.currentKey);
 	}
 
-	function goBack() {
+	async function goBack() {
+		// Leaving to the deck picker ends the session; don't strand the room.
+		if (online) await leavePlayRoom();
 		push('/pickgame/' + params.gameid.substring(0, 2));
 	}
 </script>
@@ -121,7 +190,7 @@
 
 	<div class="footer">
 		<button class="footer__back-button" aria-label="Back" onclick={goBack}></button>
-		<button class="footer__refresh-button" aria-label="Restart" onclick={startGame}></button>
+		<button class="footer__refresh-button" aria-label="Restart" onclick={restart}></button>
 	</div>
 </div>
 

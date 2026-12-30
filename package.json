@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "howler": "^2.2.4",
-    "svelte-spa-router": "^5.0.0"
+    "svelte-spa-router": "^5.0.0",
+    "trystero": "^0.21.2"
   }
 }

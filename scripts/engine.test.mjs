@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import * as memory from '../src/lib/engine-memory.js';
 import * as listen from '../src/lib/engine-listen.js';
 import { deriveSeed, shuffle } from '../src/lib/rng.js';
+import { roomSeed } from '../src/lib/net.js';
 
 /** A minimal deck: four words, no audio timings needed by the engines. */
 const DECK = {
@@ -256,4 +257,23 @@ test('rng: deriveSeed is stable and salt-sensitive', () => {
 	assert.equal(deriveSeed(42, 'a'), deriveSeed(42, 'a'));
 	assert.notEqual(deriveSeed(42, 'a'), deriveSeed(42, 'b'));
 	assert.notEqual(deriveSeed(42, 'a'), deriveSeed(43, 'a'));
+});
+
+test('net: roomSeed is stable and differs per room or deck', () => {
+	assert.equal(roomSeed('KATY', 'cz-fruits'), roomSeed('KATY', 'cz-fruits'));
+	assert.notEqual(roomSeed('KATY', 'cz-fruits'), roomSeed('KATY', 'cz-vegetables'));
+	assert.notEqual(roomSeed('KATY', 'cz-fruits'), roomSeed('MAYA', 'cz-fruits'));
+});
+
+test('net: two players on the same room+deck derive the same board', () => {
+	// This is the whole Stage 2 setup trick: both clients compute the seed
+	// locally from the room code + deck id, so no card data crosses the wire.
+	const a = memory.createGame(DECK, { seed: roomSeed('KATY', 'test-deck') });
+	const b = memory.createGame(DECK, { seed: roomSeed('KATY', 'test-deck') });
+	assert.deepEqual(a.cards.map((c) => c.id), b.cards.map((c) => c.id));
+
+	const ra = listen.createGame(DECK, { seed: roomSeed('KATY', 'test-deck') });
+	const rb = listen.createGame(DECK, { seed: roomSeed('KATY', 'test-deck') });
+	assert.deepEqual(ra.items.map((i) => i.key), rb.items.map((i) => i.key));
+	assert.deepEqual(ra.round.map((c) => c.key), rb.round.map((c) => c.key));
 });

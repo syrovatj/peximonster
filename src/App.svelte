@@ -4,6 +4,7 @@
 	import ViewPickGame from './components/ViewPickGame.svelte';
 	import ViewGame from './components/ViewGame.svelte';
 	import ViewGameListen from './components/ViewGameListen.svelte';
+	import ViewLobby from './components/ViewLobby.svelte';
 	import ViewSettings from './components/ViewSettings.svelte';
 	import { getLanguage } from './lib/settings.js';
 
@@ -13,6 +14,8 @@
 		'/pickgame/:lang': ViewPickGame,
 		'/game/:gameid': ViewGame,
 		'/listen/:gameid': ViewGameListen,
+		'/play': ViewLobby,
+		'/play/:roomid': ViewLobby,
 		'/settings/:lang': ViewSettings,
 	};
 

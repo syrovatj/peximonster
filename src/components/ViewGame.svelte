@@ -10,6 +10,16 @@
 		resolveMismatch,
 		MISMATCH_DELAY_MS,
 	} from '../lib/engine-memory';
+	import {
+		getRoomInfo,
+		sendGame,
+		setGameHandler,
+		clearGameHandler,
+		setPresenceHandler,
+		clearPresenceHandler,
+		leavePlayRoom,
+		roomSeed,
+	} from '../lib/net.js';
 	import WinnerPanel from './WinnerPanel.svelte';
 
 	let { params = {} } = $props();
@@ -17,6 +27,13 @@
 	let deck = null; // not rendered, so no $state needed
 	let game = $state(null); // engine state; null until the deck has loaded
 	let timer = null; // pending mismatch delay, cleared on restart/unmount
+
+	// Multiplayer, when a play room is open: the host is player 0 ("Black"),
+	// the guest is player 1 ("White"). Both clients derive the same board from
+	// the room code + deck id, so no card data crosses the wire. Plain lets:
+	// the handlers read them, the template never does.
+	let online = false;
+	let myTurn = 0;
 
 	// Board pixel size, updated live by a ResizeObserver (the old
 	// computeSquare() was only run once, at creation).
@@ -32,30 +49,73 @@
 			boardSize = { w: entry.contentRect.width, h: entry.contentRect.height };
 		});
 		if (boardEl) observer.observe(boardEl);
+
+		// Apply the other player's actions as they arrive, and notice when
+		// they leave. Handlers are identity-cleared, so a fast route change
+		// cannot wipe the incoming view's handler.
+		const onGame = (action) => {
+			if (action?.t === 'flip') applyFlip(action.i);
+			else if (action?.t === 'restart') applyRestart();
+		};
+		const onPresence = (peerId, joined) => {
+			if (!joined) {
+				const info = getRoomInfo();
+				if (info) push('/play/' + info.roomId);
+			}
+		};
+		setGameHandler(onGame);
+		setPresenceHandler(onPresence);
+
 		return () => {
 			observer.disconnect();
 			clearTimeout(timer);
+			clearGameHandler(onGame);
+			clearPresenceHandler(onPresence);
 		};
 	});
+
+	/** A fresh game: locally seeded, or seeded from the room when online. */
+	function freshGame() {
+		const info = getRoomInfo();
+		online = info !== null;
+		myTurn = info?.isHost ? 0 : 1;
+		if (!online) return createGame(deck);
+		return createGame(deck, { seed: roomSeed(info.roomId, params.gameid) });
+	}
 
 	async function startGame() {
 		clearTimeout(timer);
 		timer = null;
 		if (!deck) deck = await loadDeck(params.gameid);
 		sounds.loadDeck(deck.sound_file, deck.collection);
-		game = createGame(deck);
+		game = freshGame();
+	}
+
+	/** Restart without broadcasting — this is the other player's action. */
+	function applyRestart() {
+		clearTimeout(timer);
+		timer = null;
+		game = freshGame();
 	}
 
 	function restart() {
 		if (!deck) return;
-		clearTimeout(timer);
-		timer = null;
-		game = createGame(deck);
+		applyRestart();
+		if (online) sendGame({ t: 'restart' });
 	}
 
 	function onCardClick(index) {
-		// The engine rejects clicks that the rules do not allow (already
-		// flipped, or the board is showing feedback), so there is no guard here.
+		// In multiplayer only the player whose turn it is may act — the engine
+		// has no turn lock, because single-player shares one screen. It still
+		// rejects clicks the rules do not allow (already flipped, or the board
+		// is showing feedback), so there is no other guard here.
+		if (online && game.turn !== myTurn) return;
+		applyFlip(index);
+		if (online) sendGame({ t: 'flip', i: index });
+	}
+
+	/** Flip locally and schedule the mismatch delay; used for both players. */
+	function applyFlip(index) {
 		const { state, effects } = flip(game, index);
 		game = state;
 		play(effects, game.cards[index]?.key);
@@ -77,7 +137,9 @@
 		}
 	}
 
-	function goBack() {
+	async function goBack() {
+		// Leaving to the deck picker ends the session; don't strand the room.
+		if (online) await leavePlayRoom();
 		push('/pickgame/' + params.gameid.substring(0, 2));
 	}
 

@@ -1,7 +1,8 @@
 # Peximonster — Online play: plan and status
 
 Status: **Stage 1 done** (branch `feature/game-engine`, commit `3424f5f`).
-Stages 2 and 3 not started.
+**Stage 2 implemented** (Trystero, option A — see the gate note below).
+Stage 3 (real-device testing) not started — it needs the owner.
 
 Written 2025-12-29 after a discussion about letting kids play against each
 other online. Read `FINDINGS_AND_ROADMAP.md` first — this document assumes it.
@@ -156,7 +157,7 @@ views in place of the old "Done!" line:
 
 ---
 
-## Stage 2 — Multiplayer over Trystero (not started)
+## Stage 2 — Multiplayer over Trystero ✅ IMPLEMENTED (pending Stage 3)
 
 - `src/lib/net.js` — Trystero room wrapper: join, send action, receive
   action, presence.
@@ -185,7 +186,7 @@ Design choices that keep this small:
   state. Keeping them distinct here is what lets reactions be added later
   without touching the engine at all.
 
-### Open decision gating Stage 2
+### Open decision gating Stage 2 — RESOLVED: option A
 
 Trystero adds a ~41 KB dependency and connects to public Nostr relays for
 signaling. That does not violate the roadmap's "no backend" non-goal, but it
@@ -193,8 +194,53 @@ does mean a kids' app talking to third-party public infrastructure. The relays
 only ever see a SHA-256 hashed room id and an AES-256-GCM encrypted handshake —
 never gameplay, never names.
 
-**Owner to decide:** acceptable, or do we want option B (own relay) from the
-start?
+**Resolved 2025-12-30:** the owner green-lit starting Stage 2, which the plan
+had scoped to option A (Trystero over public relays). Option B (own relay)
+remains the documented escape hatch if the public relays turn out flaky —
+`net.js` isolates Trystero behind one module, so swapping the strategy is a
+change to `joinPlayRoom()` only.
+
+### What got built
+
+- `src/lib/net.js` — the room wrapper exactly as scoped: join / send / receive
+  / presence, plus `roomSeed()` (room code + deck id → one seed both clients
+  derive locally) and the two separate message paths (game actions vs.
+  ephemeral channel messages). Trystero is a dynamic `import()` inside
+  `joinPlayRoom()`, so the main bundle never contains it — verified: the
+  production build splits it into its own ~49 KB chunk that only downloads
+  when the lobby opens.
+- `src/components/ViewLobby.svelte` — routes `#/play` (create) and
+  `#/play/:roomid` (join). A fresh `#/play` mints a 4-char unambiguous code
+  and rewrites the address bar via `history.replaceState` (no re-render), so
+  the shareable link is always one copy away. Host picks the deck from the
+  same grid as the deck picker; the guest waits. Localized UI strings
+  (cz/de/en/fr) since the lobby is the first screen with prose.
+- Both game views take the transport from `getRoomInfo()` — `null` → local,
+  a room → over the wire. They register an action handler on mount and
+  identity-clear it on unmount, so a fast route change can't wipe the
+  incoming view's handler. The host is player 0 ("Black"), the guest player
+  1 ("White"); the role is kept in `sessionStorage` so a refresh doesn't
+  flip it.
+- **Turn lock lives in the views, not the engine.** The engines have no turn
+  rule (single-player shares one screen), so the multiplayer views guard
+  clicks with `game.turn === myTurn` before applying/sending. The engine stays
+  untouched, per the plan's rule that learning changes stay out of the
+  refactor.
+- Entry point: a "Play online" button in the deck-picker footer. Reaching the
+  home screen always leaves the room (`ViewPickLanguage` calls
+  `leavePlayRoom()`), so a stale room can't be picked up by a later
+  single-player game.
+- Peer leaves mid-game → both clients land back in the lobby, which re-enters
+  the same room (join is idempotent) and waits again.
+- Two new tests pin the setup trick: `roomSeed` is stable and differs per
+  room/deck, and two clients on the same room+deck derive byte-identical
+  boards in both engines (25 tests, all passing).
+
+**Known limits, by design:** no re-sync after a page refresh (the room is
+forgotten; the peer is sent back to the lobby rather than resyncing state —
+that would need a state-transfer message and is not worth it for a hobby
+project); no TURN relay yet, so the ~10–15% NAT-traversal slice still just
+sees the lobby's "still no connection" hint after 30 s.
 
 ---
 
@@ -280,10 +326,14 @@ view-level change rather than an engine change.
 
 ## Suggested next steps
 
-1. Owner reviews the Stage 1 diff.
-2. Decide the Trystero-vs-own-relay question (Stage 2 gate).
-3. ~~Winner screen~~ done (see above); missed-word re-queue still open —
-   one small commit when picked up.
-4. Stage 2 prototype, then real-device testing.
+1. ~~Owner reviews the Stage 1 diff.~~ Done — winner screen committed as
+   `2e83890`.
+2. ~~Decide the Trystero-vs-own-relay question (Stage 2 gate).~~ Resolved:
+   option A, see above.
+3. Missed-word re-queue still open — one small commit when picked up.
+4. **Stage 3: real-device testing** — two devices, two different networks
+   (one Wi-Fi, one cellular). This is the part that cannot be done from a
+   desk and is now the critical path.
 5. Stage 4 reactions, if Stage 2 lands and feels worth extending. The engine
-   stays untouched either way.
+   stays untouched either way — `net.js` already has the channel-message path
+   reserved for them.
