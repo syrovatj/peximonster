@@ -27,6 +27,21 @@ import { deriveSeed } from './rng.js';
 /** Trystero namespaces rooms by app id; this identifies Peximonster play. */
 const APP_ID = 'peximonster-play-v1';
 
+/**
+ * Signaling relays, probed 2026-01-03: of Trystero's 16 default relays only
+ * 6 answer anonymously, and the 5 it picks for our appId were 3 dead/walled
+ * (auth-required or unreachable) — rooms never filled up. These four accept
+ * anonymous publishes and were verified end-to-end with two clients finding
+ * each other and exchanging a data-channel message. Trystero reorders and
+ * uses them all; if one dies later, swap it here — nothing else changes.
+ */
+const RELAY_URLS = [
+	'wss://nostr.data.haus',
+	'wss://nostr.sathoarder.com',
+	'wss://relay.snort.social',
+	'wss://yabu.me/v2',
+];
+
 /** Remembers the room + role across a page refresh (per tab). */
 const SESSION_KEY = 'peximonster:room';
 
@@ -34,12 +49,14 @@ let room = null; // trystero Room instance, null when playing locally
 let roomId = null;
 let isHost = false;
 let peerConnected = false;
+let relayErrors = []; // relays that failed to connect, newest first
 
 let sendGameAction = null;
 let sendChannelMessage = null;
 let gameHandler = null;
 let channelHandler = null;
 let presenceHandler = null;
+let relayErrorHandler = null;
 
 /**
  * A seed both players derive locally from the room code and the deck id —
@@ -74,7 +91,22 @@ export async function joinPlayRoom(id, { preferHost = true } = {}) {
 	isHost = saved && saved.roomId === id ? saved.isHost : !!preferHost;
 
 	const { joinRoom } = await import('trystero');
-	room = joinRoom({ appId: APP_ID }, id);
+	relayErrors = [];
+
+	// Trystero reports dead relays only to the console (`Trystero: relay
+	// failure from <url>`). Capture that so the lobby can say "the relays are
+	// unreachable" instead of leaving two devices staring at "Waiting…".
+	const realWarn = console.warn;
+	console.warn = (...args) => {
+		const first = args[0];
+		if (typeof first === 'string' && first.startsWith('Trystero: relay failure')) {
+			relayErrors.push(first);
+			relayErrorHandler?.(relayErrors.slice());
+		}
+		realWarn.apply(console, args);
+	};
+
+	room = joinRoom({ appId: APP_ID, relayUrls: RELAY_URLS }, id);
 	roomId = id;
 	peerConnected = false;
 
@@ -117,7 +149,16 @@ export async function leavePlayRoom() {
 /** What the mounted views need to know: null when playing locally. */
 export function getRoomInfo() {
 	if (!room) return null;
-	return { roomId, isHost, peerConnected };
+	return { roomId, isHost, peerConnected, relayErrors: relayErrors.slice() };
+}
+
+/** Called with the list of dead relay URLs (newest first) as they fail. */
+export function setRelayErrorHandler(fn) {
+	relayErrorHandler = fn;
+}
+
+export function clearRelayErrorHandler(fn) {
+	if (!fn || relayErrorHandler === fn) relayErrorHandler = null;
 }
 
 /** Send a game action (engine input). No-op in single-player. */

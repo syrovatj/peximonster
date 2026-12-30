@@ -11,6 +11,8 @@
 		clearGameHandler,
 		setPresenceHandler,
 		clearPresenceHandler,
+		setRelayErrorHandler,
+		clearRelayErrorHandler,
 	} from '../lib/net.js';
 
 	let { params = {} } = $props();
@@ -29,6 +31,8 @@
 			copied: 'Zkopírováno!',
 			noConnection:
 				'Zatím se nedaří připojit. Zkontroluj, že mají oba zařízení internet.',
+			noRelays:
+				'Se servery se nepodařilo navázat spojení. Zkus to později nebo jinde.',
 			dataError: 'Soubory her se nepodařilo načíst.',
 		},
 		de: {
@@ -39,7 +43,8 @@
 			share: 'Link für Freund:in:',
 			copy: 'Kopieren',
 			copied: 'Kopiert!',
-			noConnection: 'Keine Verbindung. Prüfe, ob beide Geräte Internet haben.',
+			noConnection: 'Keine Verbindung. Prüfe, ob Geräte online sind.',
+			noRelays: 'Die Server sind nicht erreichbar. Später oder an anderer Stelle erneut versuchen.',
 			dataError: 'Spieldaten konnten nicht geladen werden.',
 		},
 		en: {
@@ -51,6 +56,7 @@
 			copy: 'Copy',
 			copied: 'Copied!',
 			noConnection: 'Not connecting yet. Make sure both devices are online.',
+			noRelays: 'The servers are unreachable. Try again later or from another network.',
 			dataError: 'Could not load the game data.',
 		},
 		fr: {
@@ -63,6 +69,8 @@
 			copied: 'Copié !',
 			noConnection:
 				'Pas encore de connexion. Vérifie que les deux appareils sont en ligne.',
+			noRelays:
+				'Les serveurs sont injoignables. Réessaie plus tard ou depuis un autre réseau.',
 			dataError: "Les données de jeu n'ont pas pu être chargées.",
 		},
 	};
@@ -76,6 +84,7 @@
 	let games = $state([]);
 	let copied = $state(false);
 	let stillWaiting = $state(false);
+	let relayDown = $state(false);
 	let loadError = $state(false);
 
 	let waitingTimer = null;
@@ -142,6 +151,14 @@
 		setGameHandler(onGame);
 		setPresenceHandler(onPresence);
 
+		// Trystero reports dead relays only to the console. Surface them so a
+		// blocked-network failure says "the relays are unreachable" instead of
+		// leaving two devices staring at "Waiting…" forever.
+		const onRelayError = () => {
+			relayDown = true;
+		};
+		setRelayErrorHandler(onRelayError);
+
 		// Trystero gives no "connection failed" event — behind a symmetric NAT
 		// the room simply never fills up. After half a minute, say so (the
 		// plan accepts this slice of users; a TURN relay would fix it).
@@ -154,6 +171,7 @@
 			clearTimeout(copiedTimer);
 			clearGameHandler(onGame);
 			clearPresenceHandler(onPresence);
+			clearRelayErrorHandler(onRelayError);
 			// Note: no leavePlayRoom() here — navigating to the game keeps
 			// the room alive. Only the back button (or the home screen) ends
 			// the session.
@@ -212,7 +230,9 @@
 				{connected ? (isHost ? t.connectedHost : t.connectedGuest) : t.waiting}
 			</p>
 			{#if !connected && stillWaiting}
-				<p class="lobby__hint">{t.noConnection}</p>
+				<p class="lobby__hint">
+					{relayDown ? t.noRelays : t.noConnection}
+				</p>
 			{/if}
 
 			{#if isHost && connected}
