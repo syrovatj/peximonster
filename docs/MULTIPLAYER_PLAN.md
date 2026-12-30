@@ -136,6 +136,26 @@ unrelated to this work.
 
 ---
 
+## Winner screen — done (follow-up to Stage 1)
+
+Implemented as a view-level change, exactly as Stage 1 predicted: no engine
+change, the engine already passes `phase: 'finished'` and per-player scores.
+
+New component `src/components/WinnerPanel.svelte`, rendered by both game
+views in place of the old "Done!" line:
+
+- Mascot (`hlava_zestrany.png`, the "speaking" face that §4.3 called dead
+  CSS) plus a large localized title — "Vyhrál černý hráč!" / "Schwarz
+  gewinnt!" / "Black wins!" / "Noir gagne !". The language comes from the
+  deck id's prefix (`cz-`, `de-`, `en-`, `fr-`), so no new state is needed.
+- Score chips coloured per player (black/white circles), the winner's chip
+  enlarged with a crown and gold ring. A draw shows both chips equal with
+  "Remíza!" / "Unentschieden!" / "Draw!" / "Égalité !".
+- The winner is derived from scores, not from who acted last, so Stage 2's
+  multiplayer reuses it unchanged.
+
+---
+
 ## Stage 2 — Multiplayer over Trystero (not started)
 
 - `src/lib/net.js` — Trystero room wrapper: join, send action, receive
@@ -262,8 +282,8 @@ view-level change rather than an engine change.
 
 1. Owner reviews the Stage 1 diff.
 2. Decide the Trystero-vs-own-relay question (Stage 2 gate).
-3. Winner screen + missed-word re-queue as one small commit (both are §4.2 /
-   Phase 3 items, both now localized).
+3. ~~Winner screen~~ done (see above); missed-word re-queue still open —
+   one small commit when picked up.
 4. Stage 2 prototype, then real-device testing.
 5. Stage 4 reactions, if Stage 2 lands and feels worth extending. The engine
    stays untouched either way.

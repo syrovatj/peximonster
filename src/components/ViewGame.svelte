@@ -10,14 +10,13 @@
 		resolveMismatch,
 		MISMATCH_DELAY_MS,
 	} from '../lib/engine-memory';
+	import WinnerPanel from './WinnerPanel.svelte';
 
 	let { params = {} } = $props();
 
 	let deck = null; // not rendered, so no $state needed
 	let game = $state(null); // engine state; null until the deck has loaded
 	let timer = null; // pending mismatch delay, cleared on restart/unmount
-
-	let finished = $derived(game?.phase === 'finished');
 
 	// Board pixel size, updated live by a ResizeObserver (the old
 	// computeSquare() was only run once, at creation).
@@ -98,8 +97,8 @@
 		{/each}
 	</div>
 
-	{#if finished}
-		<p class="finished">Done!</p>
+	{#if game?.phase === 'finished'}
+		<WinnerPanel players={game.players} gameid={params.gameid} />
 	{/if}
 
 	<div
@@ -176,10 +175,5 @@
 
 	.board .word-long {
 		font-size: 10px;
-	}
-
-	.finished {
-		font-size: 28px;
-		margin: 10px 0;
 	}
 </style>
