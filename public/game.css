@@ -48,10 +48,10 @@ img{
     height: 70px;
 }
 .footer__image-silent {
-    background-image: url('../imgs/hlava_zepredu.png');
+    background-image: url('./imgs/hlava_zepredu.png');
 }
 .footer__image-speak {
-    background-image: url('../imgs/hlava_zestrany.png');
+    background-image: url('./imgs/hlava_zestrany.png');
     background-size: 70px;
 }
 .footer__description {
@@ -68,7 +68,7 @@ img{
     background-size: 60px;
     background-repeat: no-repeat;
     background-position: center;
-    background-image: url('../imgs/pe_sipka_leva.png');
+    background-image: url('./imgs/pe_sipka_leva.png');
     background-color: inherit;
 }
 .footer__refresh-button {
@@ -80,7 +80,7 @@ img{
     background-size: 60px;
     background-repeat: no-repeat;
     background-position: center;
-    background-image: url('../imgs/pe_sipka_ref.png');
+    background-image: url('./imgs/pe_sipka_ref.png');
     background-color: inherit;
 }
 .footer__forward-button {
@@ -92,7 +92,7 @@ img{
     background-size: 60px;
     background-repeat: no-repeat;
     background-position: center;
-    background-image: url('../imgs/pe_sipka_prava.png');
+    background-image: url('./imgs/pe_sipka_prava.png');
     background-color: inherit;
 }
 .content{
@@ -125,7 +125,7 @@ img{
 
 .game__card {
     float: left;
-    background: grey url('../imgs/Pexymonster_zadni_strana.png');
+    background: grey url('./imgs/Pexymonster_zadni_strana.png');
     background-size: contain;
     margin: 2px;
     padding: 0px;

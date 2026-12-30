@@ -42,14 +42,14 @@ main {
 	height: 70px;
 }
 .control-bar__replay-btn {
-	background-image: url('../imgs/pe_sound.png');
+	background-image: url('./imgs/pe_sound.png');
 	width: 64px;
 	height: 64px;
 	cursor: pointer;
 	border: none;
 }
 .header {
-    background-image: url('../imgs/Pexymonster_logo_dlouhe.png');
+    background-image: url('./imgs/Pexymonster_logo_dlouhe.png');
     flex-shrink: 1;
     background-size:contain;
     background-repeat: no-repeat;
@@ -122,7 +122,7 @@ button:focus {
 	max-width: 500px;
 	width: 100%;
 	height: 500px;
-	background-image: url('../imgs/pexik_pozadi.png');
+	background-image: url('./imgs/pexik_pozadi.png');
 	background-position: center;
     flex-shrink: 0;
     background-size: contain;
@@ -146,14 +146,14 @@ button:focus {
 	cursor: pointer;
 }
 .czech{
-	background-image: url('../imgs/vlajky/vlajky_CZ.png');
+	background-image: url('./imgs/vlajky/vlajky_CZ.png');
 }
 .english{
-	background-image: url('../imgs/vlajky/vlajky_UK.png');
+	background-image: url('./imgs/vlajky/vlajky_UK.png');
 }
 .german{
-	background-image: url('../imgs/vlajky/vlajky_DE.png');
+	background-image: url('./imgs/vlajky/vlajky_DE.png');
 }
 .french{
-	background-image: url('../imgs/vlajky/vlajky_FR.png');
+	background-image: url('./imgs/vlajky/vlajky_FR.png');
 }
