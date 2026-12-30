@@ -159,6 +159,11 @@ Design choices that keep this small:
   a code.
 - **Lazy-load Trystero** so it only downloads when someone opens the lobby.
   Single-player stays exactly as light as it is today.
+- **Two separate paths out of `net.js`: game actions and channel messages.**
+  Game actions are engine input and must be reliable and ordered. Channel
+  messages (see Stage 4) are ephemeral best-effort and must never enter engine
+  state. Keeping them distinct here is what lets reactions be added later
+  without touching the engine at all.
 
 ### Open decision gating Stage 2
 
@@ -184,6 +189,68 @@ likely to break.
 
 ---
 
+## Stage 4 — Reaction effects (candidate, not scheduled)
+
+Idea: let players send each other visual/sound reactions during the game or
+when scoring, to make it more fun.
+
+This is the kind of feature that gets *cheaper* the closer we get to this
+architecture, for a specific reason: Stage 2's message format is already
+open-ended (`{t:'flip', i:7}`, `{t:'restart'}`). An emote is just another `t`.
+No engine change, no new infrastructure, nothing to host. The lobby work does
+not need to know reactions exist.
+
+### The one design rule that matters
+
+**Reactions must never live in engine state.** Keep them on a separate side
+channel.
+
+The engine's whole job in Stage 2 is being deterministic and seeded, so both
+players derive the same board without syncing card data. Reactions are ephemeral
+and best-effort. Folding "my friend clapped" into the same state machine as
+"which card is face-up" couples the two and reintroduces a resync problem for
+something that does not need one.
+
+Kept separate, a dropped emote costs nothing — the game does not care. That is
+the property we want.
+
+### A safety line, same reasoning as the strangers question
+
+Preset emotes only — a fixed set of images we ship. Never free-form drawing,
+typed text, or uploaded images.
+
+That is the same logic as "no strangers": the moment kids can create content
+other kids see, we are back to a moderation problem. A fixed button grid has
+zero moderation surface and costs nothing to build.
+
+### The real risk is audio, not visuals
+
+The word *is* the payload. `sounds.playWord()` is what the child is learning
+from, and a reaction sound firing at the same moment masks it. So:
+
+- **Visual reactions** — safe, always.
+- **Audio reactions** — only where they cannot collide with the word, i.e. on a
+  match, where there is already a success sound.
+
+Related: for the 4–6 year olds, attention is the scarce resource. Mid-game
+reactions distract from the word; on-score reactions land in a natural pause.
+Start with on-score.
+
+### Assets already on disk
+
+There are two mascot expressions — `public/imgs/hlava_zepredu.png` (neutral)
+and `public/imgs/hlava_zestrany.png` (speaking) — wired to
+`.footer__image-silent` / `.footer__image-speak` in `public/game.css`. The
+roadmap §4.3 lists those as dead CSS, but they are a ready-made reactive face
+for exactly this.
+
+### Why the playtest finding does not argue against it
+
+The roadmap records that children did not care about *appearance*. Reactions
+are not appearance — they are social feedback, a different axis entirely.
+
+---
+
 ## Sequencing note
 
 The roadmap's Phase 3 lists "no end state beyond *Done!*" — no winner, no score
@@ -198,3 +265,5 @@ view-level change rather than an engine change.
 3. Winner screen + missed-word re-queue as one small commit (both are §4.2 /
    Phase 3 items, both now localized).
 4. Stage 2 prototype, then real-device testing.
+5. Stage 4 reactions, if Stage 2 lands and feels worth extending. The engine
+   stays untouched either way.
