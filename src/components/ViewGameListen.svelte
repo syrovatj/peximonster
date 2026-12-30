@@ -2,30 +2,31 @@
 	import { onMount } from 'svelte';
 	import { push } from 'svelte-spa-router';
 	import { sounds } from '../lib/audio';
-	import { loadDeck, buildListenItems, shuffle } from '../lib/deck';
+	import { loadDeck } from '../lib/deck';
 	import { computeTileLayout } from '../lib/layout';
+	import {
+		createGame,
+		answer,
+		advance,
+		CORRECT_DELAY_MS,
+		WRONG_DELAY_MS,
+	} from '../lib/engine-listen';
 
 	let { params = {} } = $props();
 
-	let items = $state([]);       // all cards of the deck: {key, text, src, done}
-	let round = $state([]);       // the cards shown right now (target + 3 distractors)
-	let currentKey = $state('');  // the word that is being spoken
-	let results = $state({});     // key -> 'success' | 'fail', for visual feedback
-	let players = $state([
-		{ name: 'Black', score: 0, fontColor: 'white' },
-		{ name: 'White', score: 0, fontColor: 'black' },
-	]);
-	let turn = $state(0);
+	let deck = null; // not rendered, so no $state needed
+	let game = $state(null); // engine state; null until the deck has loaded
+	let timer = null; // pending feedback delay, cleared on restart/unmount
 
-	let finished = $derived(
-		items.length > 0 && round.length === 0 && items.every((i) => i.done),
-	);
+	let finished = $derived(game?.phase === 'finished');
 
 	// Board pixel size, updated live by a ResizeObserver (the old
 	// computeSquare() was only run once, at creation).
 	let boardEl;
 	let boardSize = $state({ w: 0, h: 0 });
-	let layout = $derived(computeTileLayout(boardSize.w, boardSize.h, round.length));
+	let layout = $derived(
+		computeTileLayout(boardSize.w, boardSize.h, game?.round.length ?? 0),
+	);
 
 	onMount(() => {
 		startGame();
@@ -33,61 +34,51 @@
 			boardSize = { w: entry.contentRect.width, h: entry.contentRect.height };
 		});
 		if (boardEl) observer.observe(boardEl);
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			clearTimeout(timer);
+		};
 	});
 
 	async function startGame() {
-		const deck = await loadDeck(params.gameid);
+		clearTimeout(timer);
+		timer = null;
+		deck = await loadDeck(params.gameid);
 		sounds.loadDeck(deck.sound_file, deck.collection);
-		items = buildListenItems(deck);
-		players.forEach((p) => (p.score = 0));
-		turn = 0;
-		nextRound();
+		const next = createGame(deck);
+		game = next;
+		// The first word is spoken as the board appears.
+		if (next.currentKey) sounds.playWord(next.currentKey);
 	}
 
-	function nextRound() {
-		results = {};
-		const active = items.filter((i) => !i.done);
-		if (active.length === 0) {
-			round = [];
-			currentKey = '';
-			return;
+	function onCardClick(key) {
+		// The engine rejects taps unless it is this player's turn to answer,
+		// so there is no guard here.
+		const { state, effects } = answer(game, key);
+		game = state;
+		play(effects, game.currentKey);
+
+		if (state.phase === 'feedback') {
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				timer = null;
+				const { state: next, effects: after } = advance(game);
+				game = next;
+				play(after, next.currentKey);
+			}, state.pending === 'correct' ? CORRECT_DELAY_MS : WRONG_DELAY_MS);
 		}
-		const current = active[0];
-		currentKey = current.key;
-		// 3 distractors (any other card, like the original game), then shuffle.
-		const others = shuffle(items.filter((i) => i.key !== current.key)).slice(0, 3);
-		round = shuffle([current, ...others]);
-		sounds.playWord(current.key);
 	}
 
-	function onCardClick(card) {
-		if (card.key === currentKey) {
-			// Correct: mark it done, show success/fail, move on after a beat.
-			card.done = true;
-			results[card.key] = 'success';
-			for (const c of round) {
-				if (c.key !== card.key) results[c.key] = 'fail';
-			}
-			players[turn].score += 1;
-			sounds.playSuccess();
-			setTimeout(() => {
-				turn = (turn + 1) % players.length;
-				nextRound();
-			}, 1500);
-		} else {
-			// Wrong: mark the pick, replay the word, pass the turn.
-			results[card.key] = 'fail';
-			sounds.playFail();
-			setTimeout(() => {
-				turn = (turn + 1) % players.length;
-				sounds.playWord(currentKey);
-			}, 1000);
+	function play(effects, key) {
+		for (const effect of effects) {
+			if (effect === 'word') sounds.playWord(key);
+			else if (effect === 'success') sounds.playSuccess();
+			else if (effect === 'fail') sounds.playFail();
 		}
 	}
 
 	function replay() {
-		sounds.playWord(currentKey);
+		sounds.playWord(game?.currentKey);
 	}
 
 	function goBack() {
@@ -97,10 +88,10 @@
 
 <div class="main_container">
 	<div id="score">
-		{#each players as p, i (p.name)}
+		{#each game?.players ?? [] as p, i (p.name)}
 			<div
 				id={p.name}
-				class={i === turn ? 'active_player' : 'inactive_player'}
+				class={i === game.turn ? 'active_player' : 'inactive_player'}
 				style="color: {p.fontColor}"
 			>{p.score}</div>
 		{/each}
@@ -120,11 +111,10 @@
 		bind:this={boardEl}
 		style={layout ? `grid-template-columns: repeat(${layout.cols}, ${layout.tile}px)` : undefined}
 	>
-		{#each round as card (card.key)}
+		{#each game?.round ?? [] as card (card.key)}
 			<button
-				class="game__card {results[card.key] === 'success' ? 'card-success' : ''} {results[card.key] === 'fail' ? 'card-fail' : ''}"
-				onclick={() => onCardClick(card)}
-			>
+				class="game__card {game.results[card.key] === 'success' ? 'card-success' : ''} {game.results[card.key] === 'fail' ? 'card-fail' : ''}"
+				onclick={() => onCardClick(card.key)}>
 				<img class="cardImg" src={card.src} alt={card.text}>
 			</button>
 		{/each}

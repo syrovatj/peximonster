@@ -2,29 +2,30 @@
 	import { onMount } from 'svelte';
 	import { push } from 'svelte-spa-router';
 	import { sounds } from '../lib/audio';
-	import { loadDeck, buildMemoryCards } from '../lib/deck';
+	import { loadDeck } from '../lib/deck';
 	import { computeTileLayout } from '../lib/layout';
+	import {
+		createGame,
+		flip,
+		resolveMismatch,
+		MISMATCH_DELAY_MS,
+	} from '../lib/engine-memory';
 
 	let { params = {} } = $props();
 
-	let deck = null;             // not rendered, so no $state needed
-	let cards = $state([]);      // [{id, key, text, src, flipped, matched}, ...]
-	let players = $state([
-		{ name: 'Black', score: 0, fontColor: 'white' },
-		{ name: 'White', score: 0, fontColor: 'black' },
-	]);
-	let turn = $state(0);        // index of the active player
-	let first = $state(null);    // first flipped card of the current pair
-	let second = $state(null);
-	let locked = $state(false);  // input locked while two mismatched cards show
+	let deck = null; // not rendered, so no $state needed
+	let game = $state(null); // engine state; null until the deck has loaded
+	let timer = null; // pending mismatch delay, cleared on restart/unmount
 
-	let finished = $derived(cards.length > 0 && cards.every((c) => c.matched));
+	let finished = $derived(game?.phase === 'finished');
 
 	// Board pixel size, updated live by a ResizeObserver (the old
 	// computeSquare() was only run once, at creation).
 	let boardEl;
 	let boardSize = $state({ w: 0, h: 0 });
-	let layout = $derived(computeTileLayout(boardSize.w, boardSize.h, cards.length));
+	let layout = $derived(
+		computeTileLayout(boardSize.w, boardSize.h, game?.cards.length ?? 0),
+	);
 
 	onMount(() => {
 		startGame();
@@ -32,51 +33,48 @@
 			boardSize = { w: entry.contentRect.width, h: entry.contentRect.height };
 		});
 		if (boardEl) observer.observe(boardEl);
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			clearTimeout(timer);
+		};
 	});
 
 	async function startGame() {
-		deck = await loadDeck(params.gameid);
+		clearTimeout(timer);
+		timer = null;
+		if (!deck) deck = await loadDeck(params.gameid);
 		sounds.loadDeck(deck.sound_file, deck.collection);
-		cards = buildMemoryCards(deck);
+		game = createGame(deck);
 	}
 
 	function restart() {
 		if (!deck) return;
-		cards = buildMemoryCards(deck);
-		players.forEach((p) => (p.score = 0));
-		turn = 0;
-		first = second = null;
-		locked = false;
+		clearTimeout(timer);
+		timer = null;
+		game = createGame(deck);
 	}
 
-	function onCardClick(card) {
-		if (locked || card.flipped || card.matched) return;
+	function onCardClick(index) {
+		// The engine rejects clicks that the rules do not allow (already
+		// flipped, or the board is showing feedback), so there is no guard here.
+		const { state, effects } = flip(game, index);
+		game = state;
+		play(effects, game.cards[index]?.key);
 
-		card.flipped = true;
-		sounds.playWord(card.key);
-
-		if (!first) {
-			first = card;
-			return;
+		if (state.phase === 'mismatch') {
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				timer = null;
+				game = resolveMismatch(game).state;
+			}, MISMATCH_DELAY_MS);
 		}
-		second = card;
+	}
 
-		if (first.key === second.key) {
-			// Match: cards stay face-up, the scoring player keeps the turn.
-			first.matched = second.matched = true;
-			players[turn].score += 1;
-			sounds.playSuccess();
-			first = second = null;
-		} else {
-			// Mismatch: flip back after a moment, then pass the turn.
-			locked = true;
-			setTimeout(() => {
-				first.flipped = second.flipped = false;
-				first = second = null;
-				turn = (turn + 1) % players.length;
-				locked = false;
-			}, 1500);
+	function play(effects, key) {
+		for (const effect of effects) {
+			if (effect === 'word') sounds.playWord(key);
+			else if (effect === 'success') sounds.playSuccess();
+			else if (effect === 'fail') sounds.playFail();
 		}
 	}
 
@@ -91,10 +89,10 @@
 
 <div class="main_container">
 	<div id="score">
-		{#each players as p, i (p.name)}
+		{#each game?.players ?? [] as p, i (p.name)}
 			<div
 				id={p.name}
-				class={i === turn ? 'active_player' : 'inactive_player'}
+				class={i === game.turn ? 'active_player' : 'inactive_player'}
 				style="color: {p.fontColor}"
 			>{p.score}</div>
 		{/each}
@@ -110,8 +108,8 @@
 		bind:this={boardEl}
 		style={layout ? `grid-template-columns: repeat(${layout.cols}, ${layout.tile}px)` : undefined}
 	>
-		{#each cards as card (card.id)}
-			<button class="game__card" onclick={() => onCardClick(card)}>
+		{#each game?.cards ?? [] as card, index (card.id)}
+			<button class="game__card" onclick={() => onCardClick(index)}>
 				{#if card.flipped || card.matched}
 					<img class="cardImg" src={card.src} alt={card.text}>
 					<span class="word" class:word-mid={card.text.length > 12} class:word-long={card.text.length > 20}>{card.text}</span>
