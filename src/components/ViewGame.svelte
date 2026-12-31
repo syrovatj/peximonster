@@ -2,29 +2,51 @@
 	import { onMount } from 'svelte';
 	import { push } from 'svelte-spa-router';
 	import { sounds } from '../lib/audio';
-	import { loadDeck, buildMemoryCards } from '../lib/deck';
+	import { loadDeck } from '../lib/deck';
 	import { computeTileLayout } from '../lib/layout';
+	import {
+		createGame,
+		flip,
+		resolveMismatch,
+		MISMATCH_DELAY_MS,
+	} from '../lib/engine-memory';
+	import {
+		getRoomInfo,
+		sendGame,
+		setGameHandler,
+		clearGameHandler,
+		setPresenceHandler,
+		clearPresenceHandler,
+		roomSeed,
+	} from '../lib/net.js';
+	import WinnerPanel from './WinnerPanel.svelte';
 
 	let { params = {} } = $props();
 
-	let deck = null;             // not rendered, so no $state needed
-	let cards = $state([]);      // [{id, key, text, src, flipped, matched}, ...]
-	let players = $state([
-		{ name: 'Black', score: 0, fontColor: 'white' },
-		{ name: 'White', score: 0, fontColor: 'black' },
-	]);
-	let turn = $state(0);        // index of the active player
-	let first = $state(null);    // first flipped card of the current pair
-	let second = $state(null);
-	let locked = $state(false);  // input locked while two mismatched cards show
+	let deck = null; // not rendered, so no $state needed
+	let game = $state(null); // engine state; null until the deck has loaded
+	let timer = null; // pending mismatch delay, cleared on restart/unmount
 
-	let finished = $derived(cards.length > 0 && cards.every((c) => c.matched));
+	// Multiplayer, when a play room is open: the host is player 0 ("Black"),
+	// the guest is player 1 ("White"). Both clients derive the same board from
+	// the room code + deck id, so no card data crosses the wire. Plain lets:
+	// the handlers read them, the template never does.
+	let online = false;
+	let myTurn = 0;
+
+	// Actions from the other player that arrive before the deck has loaded
+	// (the host can flip the instant it navigates, while the guest is still
+	// fetching). Applying them to a null game would crash and drop them, and
+	// the two boards would silently diverge — so queue and replay instead.
+	let pendingActions = [];
 
 	// Board pixel size, updated live by a ResizeObserver (the old
 	// computeSquare() was only run once, at creation).
 	let boardEl;
 	let boardSize = $state({ w: 0, h: 0 });
-	let layout = $derived(computeTileLayout(boardSize.w, boardSize.h, cards.length));
+	let layout = $derived(
+		computeTileLayout(boardSize.w, boardSize.h, game?.cards.length ?? 0),
+	);
 
 	onMount(() => {
 		startGame();
@@ -32,55 +54,119 @@
 			boardSize = { w: entry.contentRect.width, h: entry.contentRect.height };
 		});
 		if (boardEl) observer.observe(boardEl);
-		return () => observer.disconnect();
+
+		// Apply the other player's actions as they arrive, and notice when
+		// they leave. Handlers are identity-cleared, so a fast route change
+		// cannot wipe the incoming view's handler.
+		const onGame = (action) => {
+			if (!game) pendingActions.push(action);
+			else handleAction(action);
+		};
+		const onPresence = (peerId, joined) => {
+			if (!joined) {
+				const info = getRoomInfo();
+				if (info) push('/play/' + info.roomId);
+			}
+		};
+		setGameHandler(onGame);
+		setPresenceHandler(onPresence);
+
+		return () => {
+			observer.disconnect();
+			clearTimeout(timer);
+			clearGameHandler(onGame);
+			clearPresenceHandler(onPresence);
+		};
 	});
 
+	/** Apply one action received from the other player. */
+	function handleAction(action) {
+		if (action?.t === 'flip') applyFlip(action.i);
+		else if (action?.t === 'restart') applyRestart();
+		else if (action?.t === 'lobby') {
+			const info = getRoomInfo();
+			if (info) push('/play/' + info.roomId);
+		}
+	}
+
+	/** A fresh game: locally seeded, or seeded from the room when online. */
+	function freshGame() {
+		const info = getRoomInfo();
+		online = info !== null;
+		myTurn = info?.isHost ? 0 : 1;
+		if (!online) return createGame(deck);
+		return createGame(deck, { seed: roomSeed(info.roomId, params.gameid) });
+	}
+
 	async function startGame() {
-		deck = await loadDeck(params.gameid);
+		clearTimeout(timer);
+		timer = null;
+		if (!deck) deck = await loadDeck(params.gameid);
 		sounds.loadDeck(deck.sound_file, deck.collection);
-		cards = buildMemoryCards(deck);
+		game = freshGame();
+		const queued = pendingActions;
+		pendingActions = [];
+		queued.forEach(handleAction);
+	}
+
+	/** Restart without broadcasting — this is the other player's action. */
+	function applyRestart() {
+		clearTimeout(timer);
+		timer = null;
+		game = freshGame();
 	}
 
 	function restart() {
 		if (!deck) return;
-		cards = buildMemoryCards(deck);
-		players.forEach((p) => (p.score = 0));
-		turn = 0;
-		first = second = null;
-		locked = false;
+		applyRestart();
+		if (online) sendGame({ t: 'restart' });
 	}
 
-	function onCardClick(card) {
-		if (locked || card.flipped || card.matched) return;
+	function onCardClick(index) {
+		if (!game) return;
+		// In multiplayer only the player whose turn it is may act — the engine
+		// has no turn lock, because single-player shares one screen. It still
+		// rejects clicks the rules do not allow (already flipped, or the board
+		// is showing feedback), so there is no other guard here.
+		if (online && game.turn !== myTurn) return;
+		applyFlip(index);
+		if (online) sendGame({ t: 'flip', i: index });
+	}
 
-		card.flipped = true;
-		sounds.playWord(card.key);
+	/** Flip locally and schedule the mismatch delay; used for both players. */
+	function applyFlip(index) {
+		const { state, effects } = flip(game, index);
+		game = state;
+		play(effects, game.cards[index]?.key);
 
-		if (!first) {
-			first = card;
-			return;
+		if (state.phase === 'mismatch') {
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				timer = null;
+				game = resolveMismatch(game).state;
+			}, MISMATCH_DELAY_MS);
 		}
-		second = card;
+	}
 
-		if (first.key === second.key) {
-			// Match: cards stay face-up, the scoring player keeps the turn.
-			first.matched = second.matched = true;
-			players[turn].score += 1;
-			sounds.playSuccess();
-			first = second = null;
-		} else {
-			// Mismatch: flip back after a moment, then pass the turn.
-			locked = true;
-			setTimeout(() => {
-				first.flipped = second.flipped = false;
-				first = second = null;
-				turn = (turn + 1) % players.length;
-				locked = false;
-			}, 1500);
+	function play(effects, key) {
+		for (const effect of effects) {
+			if (effect === 'word') sounds.playWord(key);
+			else if (effect === 'success') sounds.playSuccess();
+			else if (effect === 'fail') sounds.playFail();
 		}
 	}
 
 	function goBack() {
+		// Online, back ends this deck but keeps the room: both players land
+		// in the lobby, where the host picks the next deck. The other
+		// player is pulled along with the 'lobby' message. The room itself
+		// only ends from the lobby's back button (or the home screen).
+		const info = getRoomInfo();
+		if (info) {
+			sendGame({ t: 'lobby' });
+			push('/play/' + info.roomId);
+			return;
+		}
 		push('/pickgame/' + params.gameid.substring(0, 2));
 	}
 
@@ -91,17 +177,17 @@
 
 <div class="main_container">
 	<div id="score">
-		{#each players as p, i (p.name)}
+		{#each game?.players ?? [] as p, i (p.name)}
 			<div
 				id={p.name}
-				class={i === turn ? 'active_player' : 'inactive_player'}
+				class={i === game.turn ? 'active_player' : 'inactive_player'}
 				style="color: {p.fontColor}"
 			>{p.score}</div>
 		{/each}
 	</div>
 
-	{#if finished}
-		<p class="finished">Done!</p>
+	{#if game?.phase === 'finished'}
+		<WinnerPanel players={game.players} gameid={params.gameid} />
 	{/if}
 
 	<div
@@ -110,8 +196,8 @@
 		bind:this={boardEl}
 		style={layout ? `grid-template-columns: repeat(${layout.cols}, ${layout.tile}px)` : undefined}
 	>
-		{#each cards as card (card.id)}
-			<button class="game__card" onclick={() => onCardClick(card)}>
+		{#each game?.cards ?? [] as card, index (card.id)}
+			<button class="game__card" onclick={() => onCardClick(index)}>
 				{#if card.flipped || card.matched}
 					<img class="cardImg" src={card.src} alt={card.text}>
 					<span class="word" class:word-mid={card.text.length > 12} class:word-long={card.text.length > 20}>{card.text}</span>
@@ -178,10 +264,5 @@
 
 	.board .word-long {
 		font-size: 10px;
-	}
-
-	.finished {
-		font-size: 28px;
-		margin: 10px 0;
 	}
 </style>

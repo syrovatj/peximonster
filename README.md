@@ -12,12 +12,29 @@ npm install
 npm run dev        # dev server with hot reload → http://localhost:5173
 ```
 
+## Tests
+
+```bash
+npm test           # engine + deck unit tests (offline, fast)
+npm run test:e2e   # multiplayer: two headless Chrome clients play each other
+```
+
+The e2e tests start their own dev server and need Google Chrome (or
+`CHROME_PATH`) plus internet access, since they connect through the real
+public signaling relays. Without Chrome they are skipped.
+
 ## Production build
 
 ```bash
 npm run build      # outputs to dist/
 npm run preview    # serve the production build locally
 ```
+
+## Deployment
+
+Live at <https://syrovatj.github.io/peximonster/>, built and published by
+GitHub Actions (`.github/workflows/deploy.yml`) on every push to `master`, or
+on demand for other branches. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## How it works
 

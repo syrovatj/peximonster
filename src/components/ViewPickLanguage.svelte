@@ -1,6 +1,15 @@
 <script>
+	import { onMount } from 'svelte';
 	import { push } from 'svelte-spa-router';
 	import { setLanguage } from '../lib/settings.js';
+	import { leavePlayRoom } from '../lib/net.js';
+
+	// Reaching the home screen always ends a play session, however the user
+	// got here (the header logo, a direct hash edit). The room is module
+	// state in net.js, so this is the one place that can clean it up.
+	onMount(() => {
+		leavePlayRoom();
+	});
 
 	function pick(lang) {
 		setLanguage(lang);

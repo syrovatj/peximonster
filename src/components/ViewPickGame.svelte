@@ -46,6 +46,13 @@
 		<button class="footer__back-button" aria-label="Back" onclick={goBack}></button>
 		<button
 			type="button"
+			class="footer__online-button"
+			onclick={() => push('/play')}
+		>
+			Play online
+		</button>
+		<button
+			type="button"
 			class="footer__settings-button"
 			aria-label="Settings"
 			onclick={goSettings}>
@@ -73,6 +80,20 @@
 		border-radius: 0;
 		padding: 0;
 		cursor: pointer;
+	}
+
+	/* "Play online" sits between the back button and the settings gear; the
+	   two auto margins split the free space evenly. */
+	.footer__online-button {
+		margin: 0 15px 0 auto;
+		height: 70px;
+		padding: 0 18px;
+		border: none;
+		border-radius: 0;
+		background: none;
+		cursor: pointer;
+		font-size: 18px;
+		font-weight: bold;
 	}
 
 	/* Settings gear, pushed to the right edge of the footer. */
