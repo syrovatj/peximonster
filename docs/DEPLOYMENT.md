@@ -1,7 +1,7 @@
 # Peximonster — Deployment (GitHub Pages)
 
 Status: **live** at <https://syrovatj.github.io/peximonster/>, deployed from
-`feature/game-engine` on 2026-12-31.
+`master`. Deploys are push-triggered; see "Deploying" below.
 
 This document covers how the app is hosted, how to deploy, and the one-time
 setup that moved the repository from Azure DevOps to GitHub.
@@ -17,7 +17,7 @@ setup that moved the repository from Azure DevOps to GitHub.
 | Workflow | `.github/workflows/deploy.yml` ("Deploy to GitHub Pages") |
 | Runs | <https://github.com/syrovatj/peximonster/actions> |
 | Default branch | `master` |
-| Branches allowed to deploy | `master`, `feature/game-engine` |
+| Branches allowed to deploy | `master` (plus `feature/game-engine`, a leftover — remove when retiring the branch) |
 | Local remotes | `github` → GitHub; `origin` → Azure DevOps (old history, see below) |
 
 ---
@@ -50,29 +50,31 @@ same `dist/` works at the `/peximonster/` subpath.
 
 Triggers:
 
-- **push to `master`** — deploys automatically;
-- **manual run** (`workflow_dispatch`) — from any branch the `github-pages`
-  environment allows.
+- **push to `master`** — deploys automatically. This is the normal path:
+  commit, `git push github master`, and CI builds and publishes in ~1 min.
+- **manual run** (`workflow_dispatch`) — kept as an escape hatch for
+  re-running a deploy without a new commit.
 
 Only the offline unit tests run in CI. The multiplayer e2e tests
 (`npm run test:e2e`) need Chrome and the public relays, so they run locally.
 
-A deploy takes about a minute end to end.
-
-### Deploying a feature branch
-
-1. Push the branch to GitHub: `git push github <branch>`.
-2. Make sure the branch is allowed to deploy: Settings → Environments →
-   `github-pages` → Deployment branches. (`feature/game-engine` already is.)
-3. Actions → "Deploy to GitHub Pages" → **Run workflow** → pick the branch.
-
-Or, with a token that has Actions write access:
+A deploy takes about a minute end to end. Verify it with `gh` (installed
+via `brew install gh`, authenticated from the keychain credential):
 
 ```bash
-curl -X POST -H "Authorization: Bearer $TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/syrovatj/peximonster/actions/workflows/deploy.yml/dispatches \
-  -d '{"ref":"feature/game-engine"}'
+gh run list --branch master --limit 1   # status / conclusion / SHA
+gh run watch                             # follow the latest run
+```
+
+### Deploying a feature branch (rare)
+
+Feature branches normally just get merged into `master` (see above). To
+preview a branch on the live site without merging, use a manual run from
+that branch:
+
+```bash
+gh workflow run deploy.yml --ref <branch>
+gh run watch
 ```
 
 The site shows whichever branch deployed **last**. A later push to `master`
