@@ -8,16 +8,18 @@
     "build": "vite build",
     "preview": "vite preview",
     "deck:check": "node scripts/deck-check.mjs",
-    "test": "node --test scripts/deck-check.test.mjs scripts/engine.test.mjs"
+    "test": "node --test scripts/deck-check.test.mjs scripts/engine.test.mjs",
+    "test:e2e": "node --test scripts/multiplayer.e2e.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "playwright-core": "^1.66.1",
     "svelte": "^5.0.0",
     "vite": "^8.0.0"
   },
   "dependencies": {
     "howler": "^2.2.4",
     "svelte-spa-router": "^5.0.0",
-    "trystero": "^0.21.2"
+    "trystero": "^0.21.8"
   }
 }

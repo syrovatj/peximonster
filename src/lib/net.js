@@ -50,6 +50,7 @@ let roomId = null;
 let isHost = false;
 let peerConnected = false;
 let relayErrors = []; // relays that failed to connect, newest first
+let warnHooked = false;
 
 let sendGameAction = null;
 let sendChannelMessage = null;
@@ -96,15 +97,19 @@ export async function joinPlayRoom(id, { preferHost = true } = {}) {
 	// Trystero reports dead relays only to the console (`Trystero: relay
 	// failure from <url>`). Capture that so the lobby can say "the relays are
 	// unreachable" instead of leaving two devices staring at "Waiting…".
-	const realWarn = console.warn;
-	console.warn = (...args) => {
-		const first = args[0];
-		if (typeof first === 'string' && first.startsWith('Trystero: relay failure')) {
-			relayErrors.push(first);
-			relayErrorHandler?.(relayErrors.slice());
-		}
-		realWarn.apply(console, args);
-	};
+	// Installed once: re-wrapping on every join would stack the wrappers.
+	if (!warnHooked) {
+		warnHooked = true;
+		const realWarn = console.warn;
+		console.warn = (...args) => {
+			const first = args[0];
+			if (room && typeof first === 'string' && first.startsWith('Trystero: relay failure')) {
+				relayErrors.push(first);
+				relayErrorHandler?.(relayErrors.slice());
+			}
+			realWarn.apply(console, args);
+		};
+	}
 
 	room = joinRoom({ appId: APP_ID, relayUrls: RELAY_URLS }, id);
 	roomId = id;

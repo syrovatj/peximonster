@@ -89,6 +89,10 @@
 
 	let waitingTimer = null;
 	let copiedTimer = null;
+	let onGame = null;
+	let onPresence = null;
+	let onRelayError = null;
+	let destroyed = false;
 
 	const inviteLink = $derived(
 		roomId ? `${location.origin}${location.pathname}#/play/${roomId}` : '',
@@ -104,10 +108,29 @@
 		return code;
 	}
 
-	onMount(async () => {
-		if (!lang) {
-			// No language yet — the deck list cannot be loaded, and the room
-			// code is lost. Picking a language first is the way back.
+	// onMount must stay synchronous: Svelte ignores the cleanup function an
+	// async onMount returns, so the timers and handlers would never be cleared.
+	onMount(() => {
+		setup();
+		return () => {
+			destroyed = true;
+			clearTimeout(waitingTimer);
+			clearTimeout(copiedTimer);
+			if (onGame) clearGameHandler(onGame);
+			if (onPresence) clearPresenceHandler(onPresence);
+			if (onRelayError) clearRelayErrorHandler(onRelayError);
+			// Note: no leavePlayRoom() here — navigating to the game keeps
+			// the room alive. Only the back button (or the home screen) ends
+			// the session.
+		};
+	});
+
+	async function setup() {
+		if (!lang && !params.roomid) {
+			// Creating a room needs the deck list, which needs a language.
+			// A guest opening an invite link on a fresh device does not — the
+			// host picks the deck — so it must not be bounced (and lose the
+			// room code).
 			push('/picklanguage');
 			return;
 		}
@@ -122,18 +145,22 @@
 			history.replaceState(null, '', `#/play/${roomId}`);
 		}
 
-		try {
-			const response = await fetch(`./data/${lang}.json`);
-			if (!response.ok) {
-				throw new Error(`Could not load decks for "${lang}" (${response.status})`);
+		// Only the host picks a deck, so only the host needs the deck list.
+		if (lang) {
+			try {
+				const response = await fetch(`./data/${lang}.json`);
+				if (!response.ok) {
+					throw new Error(`Could not load decks for "${lang}" (${response.status})`);
+				}
+				games = await response.json();
+			} catch (error) {
+				console.warn(error);
+				loadError = true;
 			}
-			games = await response.json();
-		} catch (error) {
-			console.warn(error);
-			loadError = true;
 		}
 
 		const info = await joinPlayRoom(roomId, { preferHost: !params.roomid });
+		if (destroyed) return; // left the lobby while joining
 		isHost = info.isHost;
 		// Reconcile after joining: the peer may already be connected (or back
 		// from a refresh) before the presence handler below is registered.
@@ -141,10 +168,10 @@
 
 		// The host's deck choice is the one setup message the lobby consumes;
 		// it is reliable game-channel input, and both clients navigate on it.
-		const onGame = (action) => {
+		onGame = (action) => {
 			if (action?.t === 'deck' && action.id) push('/game/' + action.id);
 		};
-		const onPresence = (peerId, joined) => {
+		onPresence = (peerId, joined) => {
 			connected = joined;
 			stillWaiting = false;
 		};
@@ -154,10 +181,11 @@
 		// Trystero reports dead relays only to the console. Surface them so a
 		// blocked-network failure says "the relays are unreachable" instead of
 		// leaving two devices staring at "Waiting…" forever.
-		const onRelayError = () => {
+		onRelayError = () => {
 			relayDown = true;
 		};
 		setRelayErrorHandler(onRelayError);
+		if (getRoomInfo().relayErrors.length) relayDown = true;
 
 		// Trystero gives no "connection failed" event — behind a symmetric NAT
 		// the room simply never fills up. After half a minute, say so (the
@@ -165,18 +193,7 @@
 		waitingTimer = setTimeout(() => {
 			stillWaiting = true;
 		}, 30000);
-
-		return () => {
-			clearTimeout(waitingTimer);
-			clearTimeout(copiedTimer);
-			clearGameHandler(onGame);
-			clearPresenceHandler(onPresence);
-			clearRelayErrorHandler(onRelayError);
-			// Note: no leavePlayRoom() here — navigating to the game keeps
-			// the room alive. Only the back button (or the home screen) ends
-			// the session.
-		};
-	});
+	}
 
 	async function copyLink() {
 		try {
@@ -200,7 +217,7 @@
 
 	async function goBack() {
 		await leavePlayRoom();
-		push('/pickgame/' + lang);
+		push(lang ? '/pickgame/' + lang : '/picklanguage');
 	}
 </script>
 

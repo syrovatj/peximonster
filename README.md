@@ -12,6 +12,17 @@ npm install
 npm run dev        # dev server with hot reload → http://localhost:5173
 ```
 
+## Tests
+
+```bash
+npm test           # engine + deck unit tests (offline, fast)
+npm run test:e2e   # multiplayer: two headless Chrome clients play each other
+```
+
+The e2e tests start their own dev server and need Google Chrome (or
+`CHROME_PATH`) plus internet access, since they connect through the real
+public signaling relays. Without Chrome they are skipped.
+
 ## Production build
 
 ```bash

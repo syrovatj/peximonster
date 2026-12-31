@@ -35,6 +35,12 @@
 	let online = false;
 	let myTurn = 0;
 
+	// Actions from the other player that arrive before the deck has loaded
+	// (the host can flip the instant it navigates, while the guest is still
+	// fetching). Applying them to a null game would crash and drop them, and
+	// the two boards would silently diverge — so queue and replay instead.
+	let pendingActions = [];
+
 	// Board pixel size, updated live by a ResizeObserver (the old
 	// computeSquare() was only run once, at creation).
 	let boardEl;
@@ -54,8 +60,8 @@
 		// they leave. Handlers are identity-cleared, so a fast route change
 		// cannot wipe the incoming view's handler.
 		const onGame = (action) => {
-			if (action?.t === 'flip') applyFlip(action.i);
-			else if (action?.t === 'restart') applyRestart();
+			if (!game) pendingActions.push(action);
+			else handleAction(action);
 		};
 		const onPresence = (peerId, joined) => {
 			if (!joined) {
@@ -74,6 +80,12 @@
 		};
 	});
 
+	/** Apply one action received from the other player. */
+	function handleAction(action) {
+		if (action?.t === 'flip') applyFlip(action.i);
+		else if (action?.t === 'restart') applyRestart();
+	}
+
 	/** A fresh game: locally seeded, or seeded from the room when online. */
 	function freshGame() {
 		const info = getRoomInfo();
@@ -89,6 +101,9 @@
 		if (!deck) deck = await loadDeck(params.gameid);
 		sounds.loadDeck(deck.sound_file, deck.collection);
 		game = freshGame();
+		const queued = pendingActions;
+		pendingActions = [];
+		queued.forEach(handleAction);
 	}
 
 	/** Restart without broadcasting — this is the other player's action. */
@@ -105,6 +120,7 @@
 	}
 
 	function onCardClick(index) {
+		if (!game) return;
 		// In multiplayer only the player whose turn it is may act — the engine
 		// has no turn lock, because single-player shares one screen. It still
 		// rejects clicks the rules do not allow (already flipped, or the board
