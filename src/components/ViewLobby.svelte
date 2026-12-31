@@ -119,9 +119,9 @@
 			if (onGame) clearGameHandler(onGame);
 			if (onPresence) clearPresenceHandler(onPresence);
 			if (onRelayError) clearRelayErrorHandler(onRelayError);
-			// Note: no leavePlayRoom() here — navigating to the game keeps
-			// the room alive. Only the back button (or the home screen) ends
-			// the session.
+			// Note: no leavePlayRoom() here — navigating to a game (or back
+			// from one) keeps the room alive. Only this view's back button
+			// (or the home screen) ends the session.
 		};
 	});
 

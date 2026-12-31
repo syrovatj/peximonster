@@ -225,6 +225,35 @@ e2e('deck choice, flips and turn handover stay in sync', async () => {
 	assert.deepEqual([...host.errors, ...guest.errors], []);
 });
 
+e2e('back from a game returns both players to the lobby, room intact', async () => {
+	const { host, guest, roomId } = await connect();
+	const firstDeckId = await pickFirstDeck(host);
+	await guest.waitForURL(`**/#/game/${firstDeckId}`);
+	await guest.waitForSelector('.game__card');
+
+	// Either player may go back; the other is pulled along, and neither
+	// leaves the room (the guest clicks here, the host follows).
+	await guest.click('.footer__back-button');
+	await guest.waitForURL(`**/#/play/${roomId}`);
+	await host.waitForURL(`**/#/play/${roomId}`, { timeout: CONNECT_TIMEOUT });
+	await host.waitForSelector('.lobby__games .section-item');
+	assert.equal(await host.textContent('.lobby__status'), 'Your friend is here! Pick a game:');
+	assert.equal(await guest.textContent('.lobby__status'), 'Waiting for the host to pick a game…');
+
+	// The host picks a different deck; both derive the same new board from
+	// the same room, so no re-invite or re-join was needed.
+	await host.click('.lobby__games .section-item >> nth=1');
+	const secondDeckId = host.url().split('#/game/')[1];
+	assert.notEqual(secondDeckId, firstDeckId);
+	await guest.waitForURL(`**/#/game/${secondDeckId}`);
+	await guest.waitForSelector('.game__card');
+	const board = await expectedBoard(roomId, secondDeckId);
+	assert.equal(await host.locator('.game__card').count(), board.length);
+	assert.equal(await guest.locator('.game__card').count(), board.length);
+
+	assert.deepEqual([...host.errors, ...guest.errors], []);
+});
+
 e2e('moves made before the guest has loaded the deck are not lost', async () => {
 	const { host, guest } = await connect({ guestOptions: { slowDecks: 1500 } });
 	await pickFirstDeck(host);

@@ -18,7 +18,6 @@
 		clearGameHandler,
 		setPresenceHandler,
 		clearPresenceHandler,
-		leavePlayRoom,
 		roomSeed,
 	} from '../lib/net.js';
 	import WinnerPanel from './WinnerPanel.svelte';
@@ -83,6 +82,10 @@
 	function handleAction(action) {
 		if (action?.t === 'answer' && action.key) applyAnswer(action.key);
 		else if (action?.t === 'restart') applyRestart();
+		else if (action?.t === 'lobby') {
+			const info = getRoomInfo();
+			if (info) push('/play/' + info.roomId);
+		}
 	}
 
 	/** A fresh game: locally seeded, or seeded from the room when online. */
@@ -161,9 +164,17 @@
 		sounds.playWord(game?.currentKey);
 	}
 
-	async function goBack() {
-		// Leaving to the deck picker ends the session; don't strand the room.
-		if (online) await leavePlayRoom();
+	function goBack() {
+		// Online, back ends this deck but keeps the room: both players land
+		// in the lobby, where the host picks the next deck. The other
+		// player is pulled along with the 'lobby' message. The room itself
+		// only ends from the lobby's back button (or the home screen).
+		const info = getRoomInfo();
+		if (info) {
+			sendGame({ t: 'lobby' });
+			push('/play/' + info.roomId);
+			return;
+		}
 		push('/pickgame/' + params.gameid.substring(0, 2));
 	}
 </script>
