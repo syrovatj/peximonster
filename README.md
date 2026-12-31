@@ -30,6 +30,12 @@ npm run build      # outputs to dist/
 npm run preview    # serve the production build locally
 ```
 
+## Deployment
+
+Live at <https://syrovatj.github.io/peximonster/>, built and published by
+GitHub Actions (`.github/workflows/deploy.yml`) on every push to `master`, or
+on demand for other branches. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## How it works
 
 - **Routes** are hash-based (so the app works as plain static files):
